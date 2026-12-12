@@ -1,0 +1,3562 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KriketLAB - Sains Di Sebalik Setiap Larian</title>
+    <!-- Fon Google: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- MediaPipe Pose untuk Garisan Biomekanik Live -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <!-- jsPDF untuk penjanaan laporan rasmi PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+
+    <style>
+        /* ==========================================================================
+           VANILLA CSS - CLEAN WHITE BACKGROUND THEME (LATAR BELAKANG PUTIH)
+           ========================================================================== */
+        :root {
+            --bg-page: #ffffff;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-hover: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-light: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --accent: #059669;
+            --accent-hover: #047857;
+            --accent-soft: #ecfdf5;
+            --accent-border: #a7f3d0;
+            --blue-accent: #2563eb;
+            --blue-soft: #eff6ff;
+            --warn: #d97706;
+            --warn-soft: #fffbeb;
+            --danger: #dc2626;
+            --danger-soft: #fef2f2;
+            --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+            --shadow-lg: 0 12px 24px -4px rgba(15, 23, 42, 0.07);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.5;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Custom Scrollbar Minimalist */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #ffffff; }
+        ::-webkit-scrollbar-thumb { background: var(--border-medium); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        /* HEADER / NAVBAR */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-light);
+            padding: 12px 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-inner {
+            max-width: 1520px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-title {
+            font-size: 1.18rem;
+            font-weight: 800;
+            color: #081b33;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .brand-subtitle {
+            display: block;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .header-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-clean, .select-clean {
+            background: #ffffff;
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius-sm);
+            padding: 7px 11px;
+            font-size: 0.78rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .input-clean:focus, .select-clean:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+        }
+
+        .w-name { width: 135px; }
+        .w-age { width: 72px; }
+
+        /* BUTTONS VANILLA CSS */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border-radius: var(--radius-sm);
+            font-size: 0.78rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.72rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: var(--text-primary);
+            border-color: var(--border-medium);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--bg-subtle);
+            border-color: var(--text-secondary);
+        }
+
+        .btn-ai {
+            background: #081b33;
+            color: #ffffff;
+        }
+
+        .btn-ai:hover:not(:disabled) {
+            background: #132f54;
+        }
+
+        .btn-danger-soft {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border-color: #fecaca;
+        }
+
+        .btn-danger-soft:hover:not(:disabled) {
+            background: #fee2e2;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(10, 25, 47, 0.12);
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        /* MAIN LAYOUT GRID (LAPTOP/IPAD vs MOBILE) */
+        .main-grid {
+            max-width: 1520px;
+            margin: 0 auto;
+            padding: 18px 24px 32px;
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 20px;
+            align-items: start;
+            background: #ffffff;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .section-desc {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .segmented-group {
+            display: inline-flex;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 3px;
+            gap: 3px;
+        }
+
+        .seg-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 5px 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .seg-btn.active {
+            background: #ffffff;
+            color: var(--accent-hover);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* VIEWPORT VIDEO & CANVAS */
+        .viewport-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #ffffff;
+            border: 1px solid var(--border-medium);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        #biomechCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: contain;
+            background: #ffffff;
+        }
+
+        .start-overlay {
+            position: absolute;
+            inset: 0;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            z-index: 10;
+        }
+
+        .start-overlay h3 {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #081b33;
+            margin-bottom: 6px;
+        }
+
+        .start-overlay p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            max-width: 440px;
+        }
+
+        .hud-top {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        .hud-pill {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid var(--border-light);
+            border-radius: 999px;
+            padding: 4px 11px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .dot-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+        }
+
+        .dot-indicator.live {
+            background: var(--accent);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.25);
+        }
+
+        .hud-bottom {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        .hud-metric-card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 6px 10px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .hud-metric-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .hud-metric-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: var(--accent-hover);
+        }
+
+        .hud-metric-val.warn {
+            color: var(--danger);
+        }
+
+        /* VIDEO TOOLBAR & CHIPS */
+        .video-toolbar {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .toggle-chips, .action-btns {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chip-btn {
+            background: #ffffff;
+            border: 1px solid var(--border-medium);
+            color: var(--text-secondary);
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s;
+        }
+
+        .chip-btn.active {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent-hover);
+        }
+
+        .clip-ready-banner {
+            margin-top: 10px;
+            padding: 10px 14px;
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            border-radius: var(--radius-sm);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--accent-hover);
+        }
+
+        /* RIGHT PANEL TABS & CONTENT */
+        .tabs-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+
+        .tab-btn {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            color: var(--text-secondary);
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 6px 11px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .tab-btn:hover {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            background: #081b33;
+            color: #ffffff;
+            border-color: #081b33;
+        }
+
+        .ai-panel-box {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+
+        .ai-panel-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .ai-panel-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #081b33;
+        }
+
+        .ai-output-scroll {
+            max-height: 250px;
+            overflow-y: auto;
+            font-size: 0.8rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+            padding-right: 4px;
+        }
+
+        .ai-output-scroll h4 {
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #081b33;
+            margin: 10px 0 4px;
+        }
+
+        .ai-output-scroll h4:first-child { margin-top: 0; }
+
+        .ai-output-scroll ul {
+            padding-left: 18px;
+            margin-bottom: 6px;
+        }
+
+        .ai-output-scroll li { margin-bottom: 4px; }
+
+        /* FAULT GRID */
+        .fault-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .fault-card {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 0.74rem;
+            font-weight: 600;
+        }
+
+        .fault-card.warn {
+            background: var(--danger-soft);
+            border-color: #fecaca;
+            color: var(--danger);
+        }
+
+        .badge-status {
+            background: var(--accent-soft);
+            color: var(--accent-hover);
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .fault-card.warn .badge-status {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        /* RECORDS TAB */
+        .record-form-box {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .record-inputs-row {
+            display: grid;
+            grid-template-columns: 1.2fr 0.6fr 1.2fr;
+            gap: 6px;
+            margin: 8px 0;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .records-scroll {
+            max-height: 280px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .record-item-card {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* 5 ELEMEN & 5P SCORING */
+        .summary-banner {
+            background: #ffffff;
+            border: 1px solid var(--accent-border);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .scroll-panel {
+            max-height: 390px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 4px;
+        }
+
+        .score-box {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 10px;
+        }
+
+        .score-box-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .score-btn-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+        }
+
+        .score-pill {
+            background: #ffffff;
+            border: 1px solid var(--border-medium);
+            border-radius: 6px;
+            padding: 4px 2px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .score-pill.active-low { background: var(--danger); color: #ffffff; border-color: var(--danger); }
+        .score-pill.active-mid { background: var(--warn); color: #ffffff; border-color: var(--warn); }
+        .score-pill.active-high { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+        .part-row {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 9px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        /* DICTIONARY TABLE */
+        .dict-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+            background: #ffffff;
+        }
+
+        .dict-table th, .dict-table td {
+            padding: 8px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .dict-table th {
+            background: var(--bg-subtle);
+            font-weight: 800;
+            position: sticky;
+            top: 0;
+        }
+
+        /* BAR KAWALAN VIDEO (PLAY, PAUSE, STOP, BACKWARD, FAST FORWARD) */
+        .video-playback-bar {
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .playback-btns {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pb-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-medium);
+            background: #ffffff;
+            color: var(--text-primary);
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .pb-btn:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent-hover);
+        }
+
+        .pb-btn:active {
+            transform: scale(0.96);
+        }
+
+        .playback-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .start-icon-circle {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        /* MOBILE BOTTOM NAVIGATION (IPHONE / ANDROID PHONE) */
+        .mobile-bottom-nav {
+            display: none;
+        }
+
+        .device-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            background: var(--blue-soft);
+            color: var(--blue-accent);
+            border: 1px solid #bfdbfe;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+                padding: 14px 16px 88px;
+            }
+        }
+
+        /* SUSUN ATUR KHUSUS TELEFON PINTAR (SMARTPHONE VIEW <= 768px) */
+        @media (max-width: 768px) {
+            body.mobile-view-active {
+                padding-bottom: 72px;
+            }
+            .app-header {
+                padding: 10px 12px;
+            }
+            .header-inner {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .brand-wrap {
+                justify-content: space-between;
+            }
+            .brand-subtitle {
+                display: none;
+            }
+            .header-controls {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+                width: 100%;
+            }
+            .header-controls .select-clean,
+            .header-controls .w-name,
+            .header-controls .w-age {
+                width: 100%;
+                min-height: 40px;
+                font-size: 0.82rem;
+            }
+            #langSelector {
+                grid-column: span 2;
+            }
+            .header-controls .btn {
+                width: 100%;
+                min-height: 42px;
+                padding: 8px 10px;
+                font-size: 0.8rem;
+            }
+            .main-grid {
+                padding: 10px 10px 84px;
+                gap: 12px;
+            }
+            .card {
+                padding: 12px;
+                border-radius: 12px;
+            }
+            .viewport-container {
+                aspect-ratio: 4 / 3;
+            }
+            .hud-bottom {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 5px;
+            }
+            .hud-metric-card {
+                padding: 4px 8px;
+            }
+            .video-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .toggle-chips {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+            .chip-btn {
+                justify-content: center;
+                min-height: 36px;
+            }
+            .action-btns {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+            .action-btns .btn {
+                width: 100%;
+                min-height: 42px;
+            }
+            .playback-btns {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                width: 100%;
+            }
+            .pb-btn {
+                justify-content: center;
+                min-height: 38px;
+            }
+            .tabs-bar {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 5px;
+            }
+            .tab-btn {
+                text-align: center;
+                min-height: 38px;
+                padding: 6px 4px;
+                font-size: 0.72rem;
+            }
+            .fault-grid { grid-template-columns: 1fr; }
+            .record-inputs-row { grid-template-columns: 1fr; }
+            .score-btn-grid { grid-template-columns: repeat(3, 1fr); }
+
+            /* Mod Paparan Fokus Tab pada Telefon Pintar */
+            body.mobile-view-active.mob-tab-video #section-coach-panel {
+                display: none;
+            }
+            body.mobile-view-active.mob-tab-coach #section-video-panel {
+                display: none;
+            }
+
+            .mobile-bottom-nav {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: #ffffff;
+                border-top: 1px solid var(--border-light);
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                padding: 6px 8px;
+                z-index: 60;
+                box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+            }
+
+            .mob-nav-btn {
+                background: transparent;
+                border: none;
+                border-radius: 8px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 3px;
+                padding: 7px 4px;
+                font-size: 0.72rem;
+                font-weight: 800;
+                color: var(--text-secondary);
+                cursor: pointer;
+                transition: all 0.15s;
+            }
+
+            .mob-nav-btn.active {
+                background: var(--accent-soft);
+                color: var(--accent-hover);
+            }
+        }
+
+        /* FOOTER */
+        .app-footer {
+            max-width: 1520px;
+            margin: 10px auto 0;
+            padding: 16px 24px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-light);
+            background: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.5;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Custom Scrollbar Minimalist */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-subtle); }
+        ::-webkit-scrollbar-thumb { background: var(--border-medium); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        /* HEADER / NAVBAR */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-light);
+            padding: 12px 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-inner {
+            max-width: 1520px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(10, 25, 47, 0.12);
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        /* BAR KAWALAN VIDEO (PLAY, PAUSE, STOP, BACKWARD, FAST FORWARD) */
+        .video-playback-bar {
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .playback-btns {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pb-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-medium);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .pb-btn:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent-hover);
+        }
+
+        .pb-btn:active {
+            transform: scale(0.96);
+        }
+
+        .playback-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+        .start-icon-circle {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        /* FOOTER */
+        .app-footer {
+            max-width: 1520px;
+            margin: 10px auto 0;
+            padding: 16px 24px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-light);
+        }
+
+        /* MODAL */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* TOAST */
+        .toast-notification {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            background: var(--text-primary);
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-lg);
+            z-index: 120;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.25s ease;
+        }
+
+        .toast-notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255,255,255,0.35);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER / NAVBAR -->
+    <header class="app-header">
+        <div class="header-inner">
+            <!-- Brand & Tajuk (Turut Diterjemah Mengikut Bahasa) -->
+            <div class="brand-wrap">
+                <div class="brand-logo" title="KriketLAB">
+                    <svg viewBox="0 0 200 200" width="46" height="46" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="100" cy="100" r="92" fill="#ffffff" stroke="#081b33" stroke-width="8"/>
+                        <!-- Huruf K -->
+                        <path d="M74 44 H93 V84 L125 44 H147 L109 90 L150 132 H127 L93 96 V132 H74 Z" fill="#081b33"/>
+                        <!-- Tiga Stum Kriket -->
+                        <rect x="63" y="99" width="6.5" height="33" rx="1.5" fill="#081b33"/>
+                        <rect x="73" y="96" width="6.5" height="36" rx="1.5" fill="#081b33"/>
+                        <rect x="83" y="94" width="6.5" height="38" rx="1.5" fill="#081b33"/>
+                        <rect x="63" y="94.5" width="12" height="2.2" rx="1" fill="#081b33"/>
+                        <rect x="77" y="91.5" width="12.5" height="2.2" rx="1" fill="#081b33"/>
+                        <!-- Lengkungan Lintasan Bola -->
+                        <path d="M56 124 C42 98, 86 73, 134 71 C94 79, 55 101, 56 124 Z" fill="#081b33"/>
+                        <!-- Bola Kriket -->
+                        <circle cx="147" cy="69" r="15" fill="#081b33"/>
+                        <path d="M138 58 A16 16 0 0 1 157 79" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="2.5,2"/>
+                        <path d="M135 61 A16 16 0 0 1 154 82" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="2.5,2"/>
+                        <!-- Teks KriketLAB -->
+                        <text x="100" y="159" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-style="italic" font-size="25" fill="#081b33" letter-spacing="-0.5">KriketLAB</text>
+                    </svg>
+                </div>
+                <div>
+                    <h1 id="appMainTitle" data-i18n="appTitle" class="brand-title">KriketLAB</h1>
+                    <span id="appSubtitle" data-i18n="appSubtitle" class="brand-subtitle">
+                        Sains Di Sebalik Setiap Larian. | Smart Batting Insights. — Dibangunkan oleh: Ahmad Faiz Mohammad Noor
+                    </span>
+                </div>
+                <span id="deviceModeBadge" class="device-badge" title="Mod Paparan Aktif">💻 Laptop View</span>
+            </div>
+
+            <!-- Kawalan Header (Butang Muat Turun App telah dibuang) -->
+            <div class="header-controls">
+                <!-- Penukar Bahasa (5 Bahasa) -->
+                <select id="langSelector" onchange="changeLanguage(this.value)" class="select-clean">
+                    <option value="ms">🇲🇾 Bahasa Melayu</option>
+                    <option value="en">🇬🇧 English</option>
+                    <option value="ur">🇵🇰 اردو (Urdu)</option>
+                    <option value="hi">🇮🇳 हिन्दी (Hindi)</option>
+                    <option value="zh">🇨🇳 中文 (Mandarin)</option>
+                </select>
+
+                <!-- Input Nama & Umur Atlet -->
+                <input type="text" id="playerNameInput" data-i18n-placeholder="phName" placeholder="Nama Pemain" class="input-clean w-name">
+                <input type="number" id="playerAgeInput" min="5" max="70" data-i18n-placeholder="phAge" placeholder="Umur" class="input-clean w-age">
+
+                <button id="btnStartCam" onclick="startLiveCamera()" class="btn btn-primary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                    <span data-i18n="btnLiveCam">Kamera Live</span>
+                </button>
+
+                <label class="btn btn-secondary">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span data-i18n="btnUpload">Muat Naik Video</span>
+                    <input type="file" id="videoUpload" accept="video/*" class="hidden" onchange="handleVideoUpload(event)">
+                </label>
+
+                <a href="https://drive.google.com/drive/folders/1ATjvYtz1SYUlngqHxL4QaSQv72oLLfyL?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" title="Google Drive Server & Database">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                    <span data-i18n="btnDriveDB">Drive Server</span>
+                </a>
+
+                <button onclick="openApiModal()" class="btn btn-secondary" title="API Key">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>API AI</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- KANDUNGAN UTAMA -->
+    <main class="main-grid">
+        
+        <!-- KIRI: Paparan Video Live + Garisan Biomekanik AI -->
+        <section id="section-video-panel" class="card">
+            <div class="card-header">
+                <div>
+                    <h2 data-i18n="videoSectionTitle" class="section-title">Paparan Video & Garisan Biomekanik</h2>
+                    <p id="viewAngleHint" data-i18n="hintSideView" class="section-desc">
+                        Sudut Sisi (Side View): Fokus kedudukan kepala, badan, kaki & pemindahan berat badan.
+                    </p>
+                </div>
+
+                <!-- Pilihan Sudut Pandang (Side View vs Front View) -->
+                <div class="segmented-group">
+                    <button id="tabSideView" onclick="setCameraAngle('side')" data-i18n="btnSideView" class="seg-btn active">Side View (Sisi)</button>
+                    <button id="tabFrontView" onclick="setCameraAngle('front')" data-i18n="btnFrontView" class="seg-btn">Front View (Hadapan)</button>
+                </div>
+            </div>
+
+            <!-- Viewport Video & Kanvas -->
+            <div id="viewportBox" class="viewport-container">
+                <video id="inputVideo" class="hidden" playsinline webkit-playsinline muted loop preload="auto"></video>
+                <canvas id="biomechCanvas"></canvas>
+
+                <!-- Skrin Permulaan Minimalist Cerah -->
+                <div id="startPlaceholder" class="start-overlay">
+                    <div class="start-icon-circle">
+                        <svg viewBox="0 0 200 200" width="84" height="84" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="100" cy="100" r="92" fill="#ffffff" stroke="#081b33" stroke-width="8"/>
+                            <path d="M74 44 H93 V84 L125 44 H147 L109 90 L150 132 H127 L93 96 V132 H74 Z" fill="#081b33"/>
+                            <rect x="63" y="99" width="6.5" height="33" rx="1.5" fill="#081b33"/>
+                            <rect x="73" y="96" width="6.5" height="36" rx="1.5" fill="#081b33"/>
+                            <rect x="83" y="94" width="6.5" height="38" rx="1.5" fill="#081b33"/>
+                            <rect x="63" y="94.5" width="12" height="2.2" rx="1" fill="#081b33"/>
+                            <rect x="77" y="91.5" width="12.5" height="2.2" rx="1" fill="#081b33"/>
+                            <path d="M56 124 C42 98, 86 73, 134 71 C94 79, 55 101, 56 124 Z" fill="#081b33"/>
+                            <circle cx="147" cy="69" r="15" fill="#081b33"/>
+                            <path d="M138 58 A16 16 0 0 1 157 79" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="2.5,2"/>
+                            <path d="M135 61 A16 16 0 0 1 154 82" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="2.5,2"/>
+                            <text x="100" y="159" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-style="italic" font-size="25" fill="#081b33" letter-spacing="-0.5">KriketLAB</text>
+                        </svg>
+                    </div>
+                    <h3 data-i18n="readyTitle">Sedia Untuk Analisis Lakuan Batting</h3>
+                    <p data-i18n="readyDesc">
+                        Masukkan Nama & Umur pemain, kemudian klik "Kamera Live" untuk merakam secara langsung atau muat naik video latihan.
+                    </p>
+                </div>
+
+                <!-- HUD Atas -->
+                <div class="hud-top">
+                    <div class="hud-pill">
+                        <span id="statusDot" class="dot-indicator"></span>
+                        <span id="statusText" data-i18n="statusWaiting">MENUNGGU KAMERA</span>
+                    </div>
+                    <div class="hud-pill" style="color: var(--accent-hover);">
+                        <span id="hudAngleLabel" data-i18n="hudSideAngle">SUDUT: SIDE VIEW</span>
+                    </div>
+                </div>
+
+                <!-- HUD Bawah -->
+                <div class="hud-bottom">
+                    <div class="hud-metric-card">
+                        <div data-i18n="hudHead" class="hud-metric-label">Kepala (Head)</div>
+                        <div id="valHead" class="hud-metric-val">--</div>
+                    </div>
+                    <div class="hud-metric-card">
+                        <div data-i18n="hudSpine" class="hud-metric-label">Condong Badan</div>
+                        <div id="valSpine" class="hud-metric-val">--°</div>
+                    </div>
+                    <div class="hud-metric-card">
+                        <div data-i18n="hudKnee" class="hud-metric-label">Lutut Hadapan</div>
+                        <div id="valKnee" class="hud-metric-val">--°</div>
+                    </div>
+                    <div class="hud-metric-card">
+                        <div data-i18n="hudWeight" class="hud-metric-label">Berat Badan</div>
+                        <div id="valWeight" class="hud-metric-val">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar Kawalan Main Balik Video Muat Naik (Play, Pause, Stop, Backward, Fast Forward) -->
+            <div id="videoPlaybackControls" class="video-playback-bar hidden">
+                <div class="playback-btns">
+                    <button type="button" onclick="controlUploadedVideo('backward')" class="pb-btn" title="Undur 2 Saat">
+                        <span>⏪</span> <span data-i18n="pbBackward">Backward (-2s)</span>
+                    </button>
+                    <button type="button" onclick="controlUploadedVideo('play')" class="pb-btn" title="Mainkan Video">
+                        <span>▶️</span> <span data-i18n="pbPlay">Play</span>
+                    </button>
+                    <button type="button" onclick="controlUploadedVideo('pause')" class="pb-btn" title="Jeda Video">
+                        <span>⏸️</span> <span data-i18n="pbPause">Pause</span>
+                    </button>
+                    <button type="button" onclick="controlUploadedVideo('stop')" class="pb-btn" title="Henti & Mula Semula">
+                        <span>⏹️</span> <span data-i18n="pbStop">Stop</span>
+                    </button>
+                    <button type="button" onclick="controlUploadedVideo('forward')" class="pb-btn" title="Maju 2 Saat">
+                        <span>⏩</span> <span data-i18n="pbForward">Fast Forward (+2s)</span>
+                    </button>
+                </div>
+                <div id="videoTimeDisplay" class="playback-time">00:00 / 00:00</div>
+            </div>
+
+            <!-- Bar Kawalan Garisan & Rakaman -->
+            <div class="video-toolbar">
+                <div class="toggle-chips">
+                    <button id="togSkeleton" onclick="toggleOverlay('skeleton')" class="chip-btn active">
+                        <span>●</span> <span data-i18n="togSkeleton">Kerangka Badan</span>
+                    </button>
+                    <button id="togPlumb" onclick="toggleOverlay('plumb')" class="chip-btn active">
+                        <span>│</span> <span data-i18n="togPlumb">Garisan Kepala & Pusat Graviti</span>
+                    </button>
+                    <button id="togBatPath" onclick="toggleOverlay('batPath')" class="chip-btn active">
+                        <span>弧</span> <span data-i18n="togBat">Jejak Ayunan Kayu</span>
+                    </button>
+                    <button id="togGrid" onclick="toggleOverlay('grid')" class="chip-btn active">
+                        <span>#</span> <span data-i18n="togGrid">Grid Rujukan</span>
+                    </button>
+                </div>
+
+                <div class="action-btns">
+                    <button id="btnRecord" onclick="toggleRecording()" disabled class="btn btn-secondary">
+                        <span style="color: var(--danger);">●</span> <span data-i18n="btnRecord">Rakam Klip</span>
+                    </button>
+                    <button id="btnAnalyzeAI" onclick="runGeminiBiomechAnalysis()" class="btn btn-ai">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                        <span data-i18n="btnAnalyzeAI">Analisis & Pembetulan AI</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pautan Muat Turun Video Selepas Rakaman -->
+            <div id="recordedClipBar" class="clip-ready-banner hidden">
+                <span data-i18n="clipReadyText">✓ Klip video lengkap dengan butiran pemain sedia untuk disimpan!</span>
+                <a id="downloadClipLink" data-i18n="btnDownloadVideo" class="btn btn-primary btn-sm">Muat Turun Video (.webm)</a>
+            </div>
+        </section>
+
+        <!-- KANAN: Panel Jurulatih, Pembetulan AI, Rekod & Cadangan Nama Komersial -->
+        <aside id="section-coach-panel" class="card">
+            <div class="tabs-bar">
+                <button onclick="switchRightTab('tab-ai', this)" data-i18n="tabAI" class="tab-btn active">Pembetulan AI</button>
+                <button onclick="switchRightTab('tab-records', this)" data-i18n="tabRecords" class="tab-btn">Rekod & Carian</button>
+                <button onclick="switchRightTab('tab-5elem', this)" data-i18n="tab5Elem" class="tab-btn">5 Elemen & 5P</button>
+                <button onclick="switchRightTab('tab-8parts', this)" data-i18n="tab8Parts" class="tab-btn">8 Bahagian</button>
+                <button onclick="switchRightTab('tab-dict', this)" data-i18n="tabDict" class="tab-btn">Kamus</button>
+            </div>
+
+            <!-- TAB 1: Pembetulan AI & Pengesan Kesilapan Bahasa Mudah -->
+            <div id="tab-ai" class="tab-content">
+                <div class="ai-panel-box">
+                    <div class="ai-panel-top">
+                        <div class="ai-panel-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                            <span data-i18n="aiBoxTitle">Maklum Balas Jurulatih AI</span>
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button onclick="copyAIReport()" data-i18n="btnCopy" class="btn btn-secondary btn-sm">Salin</button>
+                            <button onclick="downloadAnalysisReport()" class="btn btn-primary btn-sm">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                <span data-i18n="btnDownloadReport">Muat Turun Data & Cadangan</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="aiOutputArea" class="ai-output-scroll">
+                        <p data-i18n="aiPlaceholder" style="color: var(--text-secondary);">
+                            Aktifkan kamera atau muat naik video pemain, kemudian tekan butang "Analisis & Pembetulan AI". AI akan menganalisis tangkapan skrin lakuan, garisan postur, dan skor penilaian untuk memberikan panduan pembetulan.
+                        </p>
+                    </div>
+                </div>
+
+                <h3 data-i18n="faultHeader" style="font-size:0.82rem; font-weight:800; color:var(--text-primary);">Pengesanan Kesilapan Masa Nyata (Bahasa Mudah)</h3>
+                <div class="fault-grid" id="liveFaultGrid">
+                    <div id="fault-head" class="fault-card">
+                        <span data-i18n="fHead">Kepala jatuh ke sebelah</span>
+                        <span class="badge-status" data-i18n="stStable">Stabil</span>
+                    </div>
+                    <div id="fault-balance" class="fault-card">
+                        <span data-i18n="fBalance">Badan tidak seimbang</span>
+                        <span class="badge-status" data-i18n="stBalanced">Seimbang</span>
+                    </div>
+                    <div id="fault-foot" class="fault-card">
+                        <span data-i18n="fFoot">Kaki lambat bergerak</span>
+                        <span class="badge-status" data-i18n="stActive">Aktif</span>
+                    </div>
+                    <div id="fault-weight" class="fault-card">
+                        <span data-i18n="fWeight">Berat badan tak berpindah</span>
+                        <span class="badge-status" data-i18n="stGood">Baik</span>
+                    </div>
+                    <div id="fault-rotation" class="fault-card">
+                        <span data-i18n="fRotation">Badan berpusing berlebihan</span>
+                        <span class="badge-status" data-i18n="stControlled">Terkawal</span>
+                    </div>
+                    <div id="fault-alignment" class="fault-card">
+                        <span data-i18n="fAlign">Kedudukan badan tak selari</span>
+                        <span class="badge-status" data-i18n="stAligned">Selari</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Perekodan & Carian Butiran Pemain (Nama & Umur) + Server Google Drive -->
+            <div id="tab-records" class="tab-content hidden">
+                <div class="record-form-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+                        <h3 data-i18n="recFormTitle" style="font-size:0.82rem; font-weight:800; color:var(--accent-hover);">Simpan Rekod Video & Analisis Semasa</h3>
+                        <a href="https://drive.google.com/drive/folders/1ATjvYtz1SYUlngqHxL4QaSQv72oLLfyL?usp=drive_link" target="_blank" rel="noopener noreferrer" data-i18n="openDriveLink" style="font-size:0.72rem; font-weight:700; color:var(--blue-accent); text-decoration:underline;">
+                            Buka Pangkalan Data Google Drive ↗
+                        </a>
+                    </div>
+                    <div class="record-inputs-row">
+                        <input type="text" id="recNameField" data-i18n-placeholder="phName" placeholder="Nama Pemain" class="input-clean">
+                        <input type="number" id="recAgeField" min="5" max="70" data-i18n-placeholder="phAge" placeholder="Umur" class="input-clean">
+                        <input type="text" id="recVideoRefField" data-i18n-placeholder="phVideoRef" placeholder="Nama Fail / Klip Video" class="input-clean">
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+                        <button onclick="savePlayerSessionRecord()" data-i18n="btnSaveRecord" class="btn btn-primary" style="width:100%;">
+                            + Simpan Rekod Lokal
+                        </button>
+                        <button onclick="syncRecordToGoogleDrive()" data-i18n="btnSyncDrive" class="btn btn-ai" style="width:100%;">
+                            ☁ Hantar ke Google Drive DB
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bar Carian Nama & Umur -->
+                <div class="search-row">
+                    <input type="text" id="searchNameInput" oninput="renderRecordsList()" data-i18n-placeholder="phSearchName" placeholder="Cari mengikut nama..." class="input-clean" style="flex:1;">
+                    <input type="number" id="searchAgeInput" oninput="renderRecordsList()" data-i18n-placeholder="phSearchAge" placeholder="Cari umur..." class="input-clean" style="width:110px;">
+                </div>
+
+                <div id="recordsListContainer" class="records-scroll"></div>
+            </div>
+
+            <!-- TAB 3: Sistem Penilaian 5 Elemen Utama & Pendekatan 5P -->
+            <div id="tab-5elem" class="tab-content hidden">
+                <div class="summary-banner">
+                    <div>
+                        <div data-i18n="avgMastery" style="font-size:0.72rem; color:var(--text-secondary); font-weight:600;">Purata Penguasaan Pemain</div>
+                        <div id="overallScoreText" style="font-size:1rem; font-weight:800; color:var(--accent-hover);">3.4 / 5.0 (Memuaskan)</div>
+                    </div>
+                    <div data-i18n="scoreLegend" style="font-size:0.68rem; color:var(--text-muted); text-align:right; line-height:1.4;">
+                        1: Sangat lemah &bull; 2: Lemah<br>3: Memuaskan &bull; 4: Baik &bull; 5: Sangat baik
+                    </div>
+                </div>
+
+                <div class="scroll-panel">
+                    <h3 data-i18n="fiveElemTitle" style="font-size:0.78rem; font-weight:800; color:var(--blue-accent); text-transform:uppercase; letter-spacing:0.04em;">Lima Elemen Utama Batting</h3>
+                    <div id="fiveElementsContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+                    <h3 data-i18n="fivePTitle" style="font-size:0.78rem; font-weight:800; color:var(--blue-accent); text-transform:uppercase; letter-spacing:0.04em; margin-top:8px;">Pendekatan 5P Biomekanik Batting</h3>
+                    <div id="fivePContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+            </div>
+
+            <!-- TAB 4: Penilaian 8 Bahagian Utama Badan -->
+            <div id="tab-8parts" class="tab-content hidden">
+                <p data-i18n="eightPartsDesc" style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:10px;">
+                    Semak 8 bahagian utama tubuh badan semasa fasa persediaan (stance), langkah (stride) dan sentuhan bola (impact).
+                </p>
+                <div id="eightPartsContainer" class="scroll-panel"></div>
+            </div>
+
+            <!-- TAB 5: Kamus Istilah Bahasa Mudah Biomekanik -->
+            <div id="tab-dict" class="tab-content hidden">
+                <p data-i18n="dictDesc" style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:10px;">
+                    Rujukan pantas istilah biomekanik kepada bahasa mudah untuk komunikasi jurulatih dan pemain.
+                </p>
+                <div style="max-height:410px; overflow-y:auto; border:1px solid var(--border-light); border-radius:var(--radius-sm);">
+                    <table class="dict-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="thTerm">Istilah</th>
+                                <th data-i18n="thSimple">Bahasa Mudah</th>
+                                <th data-i18n="thWatch">Perkara Diperhatikan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dictTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- FOOTER KREDIT (TERJEMAH AUTOMATIK) -->
+    <footer class="app-footer" style="display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <svg viewBox="0 0 200 200" width="26" height="26" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+            <circle cx="100" cy="100" r="92" fill="#ffffff" stroke="#081b33" stroke-width="9"/>
+            <path d="M74 44 H93 V84 L125 44 H147 L109 90 L150 132 H127 L93 96 V132 H74 Z" fill="#081b33"/>
+            <rect x="63" y="99" width="6.5" height="33" rx="1.5" fill="#081b33"/>
+            <rect x="73" y="96" width="6.5" height="36" rx="1.5" fill="#081b33"/>
+            <rect x="83" y="94" width="6.5" height="38" rx="1.5" fill="#081b33"/>
+            <path d="M56 124 C42 98, 86 73, 134 71 C94 79, 55 101, 56 124 Z" fill="#081b33"/>
+            <circle cx="147" cy="69" r="15" fill="#081b33"/>
+            <text x="100" y="159" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-style="italic" font-size="25" fill="#081b33">KriketLAB</text>
+        </svg>
+        <div>
+            <strong id="footerTitle" data-i18n="appTitle" style="color:var(--text-primary);">KriketLAB</strong> &bull; 
+            <span id="footerSubtitle" data-i18n="appSubtitle">Sains Di Sebalik Setiap Larian. | Smart Batting Insights. — Dibangunkan oleh: Ahmad Faiz Mohammad Noor</span>
+        </div>
+    </footer>
+
+    <!-- NAVIGASI BAWAH KHUSUS TELEFON BIMBIT (IPHONE / ANDROID PHONE) -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+        <button class="mob-nav-btn active" onclick="mobileNavigate('video', this)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            <span data-i18n="mobNavVideo">Video Live</span>
+        </button>
+        <button class="mob-nav-btn" onclick="mobileNavigate('ai', this)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>
+            <span data-i18n="mobNavAI">Analisis AI</span>
+        </button>
+        <button class="mob-nav-btn" onclick="mobileNavigate('records', this)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span data-i18n="mobNavDB">Drive & Rekod</span>
+        </button>
+    </nav>
+
+    <!-- MODAL TETAPAN KUNCI API -->
+    <div id="apiModal" class="modal-backdrop">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 data-i18n="modalApiTitle" style="font-size:0.95rem; font-weight:800;">Tetapan Kunci Gemini AI</h3>
+                <button onclick="closeApiModal()" class="btn btn-secondary btn-sm">✕</button>
+            </div>
+            <p data-i18n="modalApiDesc" style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:12px;">
+                Jika anda menghoskan aplikasi ini di GitHub Pages atau App Store, masukkan kunci Gemini API anda di bawah (disimpan dalam pelayar peranti anda sahaja).
+            </p>
+            <input type="password" id="customApiKeyInput" placeholder="AIzaSy..." class="input-clean" style="width:100%; margin-bottom:14px;">
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button onclick="closeApiModal()" data-i18n="btnCancel" class="btn btn-secondary">Batal</button>
+                <button onclick="saveApiKey()" data-i18n="btnSaveKey" class="btn btn-primary">Simpan Kunci</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFIKASI TOAST -->
+    <div id="toastBox" class="toast-notification">
+        <span style="color:#34d399;">●</span>
+        <span id="toastMsg">Mesej sistem</span>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. TERJEMAHAN MENYELURUH 5 BAHASA (TERMASUK TAJUK SISTEM & SEMUA BAHAGIAN)
+           ========================================================================== */
+        const I18N = {
+            ms: {
+                dir: 'ltr',
+                appTitle: 'KriketLAB',
+                appSubtitle: 'Sains Di Sebalik Setiap Larian. | Smart Batting Insights. — Dibangunkan oleh: Ahmad Faiz Mohammad Noor',
+                phName: 'Nama Pemain',
+                phAge: 'Umur',
+                phVideoRef: 'Nama Fail / Klip Video',
+                phSearchName: 'Cari mengikut nama...',
+                phSearchAge: 'Cari umur...',
+                btnLiveCam: 'Kamera Live',
+                btnUpload: 'Muat Naik Video',
+                btnDriveDB: 'Drive Server',
+                btnSyncDrive: '☁ Hantar ke Google Drive DB',
+                openDriveLink: 'Buka Pangkalan Data Google Drive ↗',
+                mobNavVideo: 'Video Live',
+                mobNavAI: 'Analisis AI',
+                mobNavDB: 'Drive & Rekod',
+                videoSectionTitle: 'Paparan Video & Garisan Biomekanik',
+                hintSideView: 'Side View: Fokus kedudukan kepala, badan, kaki & weight transfer.',
+                hintFrontView: 'Front View: Fokus balance, body alignment, footwork & bat swing path.',
+                btnSideView: 'Side View',
+                btnFrontView: 'Front View',
+                readyTitle: 'Sedia Untuk Analisis Lakuan Batting',
+                readyDesc: 'Masukkan Nama & Umur pemain, kemudian klik "Kamera Live" untuk merakam secara langsung atau muat naik video latihan.',
+                statusWaiting: 'MENUNGGU KAMERA',
+                statusLive: 'LIVE BIOMEKANIK',
+                statusVideo: 'MOD RAKAMAN VIDEO',
+                statusRec: 'MERAKAM KLIP...',
+                hudSideAngle: 'SUDUT: SIDE VIEW',
+                hudFrontAngle: 'SUDUT: FRONT VIEW',
+                hudHead: 'Head Position',
+                hudSpine: 'Condong Badan',
+                hudKnee: 'Front Knee',
+                hudWeight: 'Weight Transfer',
+                togSkeleton: 'Kerangka Badan',
+                togPlumb: 'Garisan Head & Pusat Graviti',
+                togBat: 'Bat Swing Path',
+                togGrid: 'Grid Rujukan',
+                btnRecord: 'Rakam Klip',
+                btnStopRecord: 'Henti Rakam',
+                btnAnalyzeAI: 'Analisis & Pembetulan AI',
+                pbBackward: 'Backward (-2s)',
+                pbPlay: 'Play',
+                pbPause: 'Pause',
+                pbStop: 'Stop',
+                pbForward: 'Fast Forward (+2s)',
+                clipReadyText: '✓ Klip video lengkap dengan butiran pemain sedia untuk disimpan!',
+                btnDownloadVideo: 'Muat Turun Video (.webm)',
+                tabAI: 'Pembetulan AI',
+                tabRecords: 'Rekod & Carian',
+                tab5Elem: '5 Elemen & 5P',
+                tab8Parts: '8 Bahagian',
+                tabDict: 'Kamus',
+                aiBoxTitle: 'Maklum Balas Jurulatih AI',
+                btnCopy: 'Salin',
+                btnDownloadReport: 'Muat Turun Data & Cadangan',
+                aiPlaceholder: 'Aktifkan kamera atau muat naik video pemain, kemudian tekan butang "Analisis & Pembetulan AI". AI akan menganalisis tangkapan skrin lakuan, garisan posture, dan skor penilaian untuk memberikan panduan pembetulan.',
+                faultHeader: 'Pengesanan Kesilapan Masa Nyata',
+                fHead: 'Head falling over (Kepala jatuh ke sebelah)',
+                fBalance: 'Poor balance (Badan tidak seimbang)',
+                fFoot: 'Late foot movement (Kaki lambat bergerak)',
+                fWeight: 'Poor weight transfer (Berat tak berpindah)',
+                fRotation: 'Excessive body rotation (Putaran berlebihan)',
+                fAlign: 'Poor body alignment (Badan tak selari)',
+                stStable: 'Stabil',
+                stBalanced: 'Seimbang',
+                stActive: 'Aktif',
+                stGood: 'Baik',
+                stControlled: 'Terkawal',
+                stAligned: 'Selari',
+                recFormTitle: 'Simpan Rekod Video & Analisis Semasa',
+                btnSaveRecord: '+ Simpan Rekod Lokal',
+                noRecordsFound: 'Tiada rekod dijumpai.',
+                btnDelete: 'Padam',
+                lblAgeShort: 'thn',
+                lblScorePrefix: 'Skor',
+                optVeryGood: 'Sangat Baik',
+                optGood: 'Baik',
+                optNeedFix: 'Perlu Baiki',
+                optWeak: 'Lemah',
+                toastSavedRec: 'Rekod disimpan untuk',
+                toastDeletedRec: 'Rekod dipadam.',
+                toastDownloaded: 'Laporan analisis berjaya dimuat turun!',
+                toastDriveSync: 'Laporan disimpan & membuka pangkalan data Google Drive...',
+                toastCopied: 'Laporan disalin!',
+                toastAiDone: 'Analisis AI selesai!',
+                toastAiLocal: 'Analisis dijana daripada data biomekanik masa nyata.',
+                toastAnalyzing: 'Menganalisis bingkai video, garisan biomekanik, sudut sendi & skor...',
+                toastCamErr: 'Gagal mengakses kamera.',
+                toastLoadingFast: 'Memuatkan pantas',
+                toastReadyVid: 'Sedia',
+                avgMastery: 'Purata Penguasaan Pemain',
+                scoreLegend: '1: Sangat lemah • 2: Lemah\n3: Memuaskan • 4: Baik • 5: Sangat baik',
+                fiveElemTitle: 'Lima Elemen Utama Batting',
+                fivePTitle: 'Pendekatan 5P Biomekanik Batting',
+                eightPartsDesc: 'Semak 8 bahagian utama tubuh badan semasa fasa stance, stride dan impact.',
+                dictDesc: 'Rujukan pantas istilah biomekanik kriket kepada bahasa mudah untuk jurulatih dan pemain.',
+                thTerm: 'Istilah Kriket',
+                thSimple: 'Bahasa Mudah',
+                thWatch: 'Perkara Diperhatikan',
+                modalApiTitle: 'Tetapan Kunci Gemini AI',
+                modalApiDesc: 'Jika anda menghoskan aplikasi ini di GitHub Pages atau App Store, masukkan kunci Gemini API anda di bawah (disimpan dalam pelayar peranti anda sahaja).',
+                btnCancel: 'Batal',
+                btnSaveKey: 'Simpan Kunci',
+                scoreLabels: { 1: 'Sangat lemah', 2: 'Lemah', 3: 'Memuaskan', 4: 'Baik', 5: 'Sangat baik' }
+            },
+            en: {
+                dir: 'ltr',
+                appTitle: 'KriketLAB',
+                appSubtitle: 'Smart Batting Insights. | Sains Di Sebalik Setiap Larian. — Developed by: Ahmad Faiz Mohammad Noor',
+                phName: 'Player Name',
+                phAge: 'Age',
+                phVideoRef: 'Video File / Clip Name',
+                phSearchName: 'Search by name...',
+                phSearchAge: 'Search age...',
+                btnLiveCam: 'Live Camera',
+                btnUpload: 'Upload Video',
+                btnDriveDB: 'Drive Server',
+                btnSyncDrive: '☁ Send to Google Drive DB',
+                openDriveLink: 'Open Google Drive Database ↗',
+                mobNavVideo: 'Live Video',
+                mobNavAI: 'AI Analysis',
+                mobNavDB: 'Drive & Records',
+                videoSectionTitle: 'Video Viewport & Biomechanical Lines',
+                hintSideView: 'Side View: Focuses on head position, posture, footwork & weight transfer.',
+                hintFrontView: 'Front View: Focuses on balance, body alignment, footwork & bat swing path.',
+                btnSideView: 'Side View',
+                btnFrontView: 'Front View',
+                readyTitle: 'Ready for Batting Biomechanics Analysis',
+                readyDesc: 'Enter Player Name & Age, then click "Live Camera" to record live or upload a training video.',
+                statusWaiting: 'WAITING FOR CAMERA',
+                statusLive: 'LIVE BIOMECHANICS',
+                statusVideo: 'VIDEO PLAYBACK MODE',
+                statusRec: 'RECORDING CLIP...',
+                hudSideAngle: 'ANGLE: SIDE VIEW',
+                hudFrontAngle: 'ANGLE: FRONT VIEW',
+                hudHead: 'Head Position',
+                hudSpine: 'Spine Lean',
+                hudKnee: 'Front Knee',
+                hudWeight: 'Weight Transfer',
+                togSkeleton: 'Body Skeleton',
+                togPlumb: 'Head & CoG Plumb Line',
+                togBat: 'Bat Swing Path',
+                togGrid: 'Reference Grid',
+                btnRecord: 'Record Clip',
+                btnStopRecord: 'Stop Recording',
+                btnAnalyzeAI: 'AI Analysis & Correction',
+                pbBackward: 'Backward (-2s)',
+                pbPlay: 'Play',
+                pbPause: 'Pause',
+                pbStop: 'Stop',
+                pbForward: 'Fast Forward (+2s)',
+                clipReadyText: '✓ Video clip with player details is ready to download!',
+                btnDownloadVideo: 'Download Video (.webm)',
+                tabAI: 'AI Correction',
+                tabRecords: 'Records & Search',
+                tab5Elem: '5 Elements & 5P',
+                tab8Parts: '8 Body Parts',
+                tabDict: 'Glossary',
+                aiBoxTitle: 'AI Coach Feedback',
+                btnCopy: 'Copy',
+                btnDownloadReport: 'Download Data & Advice',
+                aiPlaceholder: 'Start the camera or upload a player video, then press "AI Analysis & Correction". AI will analyze posture lines, angles, and scores to provide actionable corrections.',
+                faultHeader: 'Real-Time Fault Detection',
+                fHead: 'Head falling over',
+                fBalance: 'Poor balance',
+                fFoot: 'Late foot movement',
+                fWeight: 'Poor weight transfer',
+                fRotation: 'Excessive body rotation',
+                fAlign: 'Poor body alignment',
+                stStable: 'Stable',
+                stBalanced: 'Balanced',
+                stActive: 'Active',
+                stGood: 'Good',
+                stControlled: 'Controlled',
+                stAligned: 'Aligned',
+                recFormTitle: 'Save Current Video & Analysis Record',
+                btnSaveRecord: '+ Save Local Record',
+                noRecordsFound: 'No records found.',
+                btnDelete: 'Delete',
+                lblAgeShort: 'yrs',
+                lblScorePrefix: 'Score',
+                optVeryGood: 'Excellent',
+                optGood: 'Good',
+                optNeedFix: 'Needs Work',
+                optWeak: 'Weak',
+                toastSavedRec: 'Record saved for',
+                toastDeletedRec: 'Record deleted.',
+                toastDownloaded: 'Analysis report downloaded!',
+                toastDriveSync: 'Report saved & opening Google Drive database...',
+                toastCopied: 'Report copied!',
+                toastAiDone: 'AI Analysis Complete!',
+                toastAiLocal: 'Analysis generated from real-time biomechanical data.',
+                toastAnalyzing: 'Analyzing video frame, biomechanical lines, joint angles & scores...',
+                toastCamErr: 'Camera access denied or unavailable.',
+                toastLoadingFast: 'Fast loading',
+                toastReadyVid: 'Ready',
+                avgMastery: 'Average Player Mastery',
+                scoreLegend: '1: Very Weak • 2: Weak\n3: Satisfactory • 4: Good • 5: Excellent',
+                fiveElemTitle: 'Five Key Batting Elements',
+                fivePTitle: '5P Batting Biomechanics Approach',
+                eightPartsDesc: 'Inspect the 8 key body parts during stance, stride, and ball impact phases.',
+                dictDesc: 'Quick reference translating cricket biomechanical terms into simple coaching cues.',
+                thTerm: 'Cricket Term',
+                thSimple: 'Simple Language',
+                thWatch: 'What to Observe',
+                modalApiTitle: 'Gemini AI API Key Settings',
+                modalApiDesc: 'If hosting on GitHub Pages or App Store, enter your Gemini API key below (stored locally in your browser only).',
+                btnCancel: 'Cancel',
+                btnSaveKey: 'Save Key',
+                scoreLabels: { 1: 'Very weak', 2: 'Weak', 3: 'Satisfactory', 4: 'Good', 5: 'Excellent' }
+            },
+            ur: {
+                dir: 'rtl',
+                appTitle: 'KriketLAB',
+                appSubtitle: 'Smart Batting Insights. | ہر رن کے پیچھے سائنس — تیار کردہ: احمد فائز محمد نور',
+                phName: 'کھلاڑی کا نام',
+                phAge: 'عمر',
+                phVideoRef: 'ویڈیو فائل کا نام',
+                phSearchName: 'نام سے تلاش کریں...',
+                phSearchAge: 'عمر تلاش کریں...',
+                btnLiveCam: 'لائیو کیمرہ',
+                btnUpload: 'ویڈیو اپ لوڈ کریں',
+                btnDriveDB: 'Drive سرور',
+                btnSyncDrive: '☁ Google Drive DB میں بھیجیں',
+                openDriveLink: 'Google Drive ڈیٹا بیس کھولیں ↗',
+                mobNavVideo: 'لائیو ویڈیو',
+                mobNavAI: 'AI تجزیہ',
+                mobNavDB: 'Drive اور ریکارڈ',
+                videoSectionTitle: 'ویڈیو ویو اور بائیو مکینیکل لائنز',
+                hintSideView: 'Side View: Head position، posture، footwork اور weight transfer پر توجہ دیں۔',
+                hintFrontView: 'Front View: Balance، body alignment، footwork اور bat swing path پر توجہ دیں۔',
+                btnSideView: 'Side View',
+                btnFrontView: 'Front View',
+                readyTitle: 'Batting کے تجزیے کے لیے تیار',
+                readyDesc: 'کھلاڑی کا نام اور عمر درج کریں، پھر لائیو ریکارڈنگ کے لیے "لائیو کیمرہ" پر کلک کریں یا ویڈیو اپ لوڈ کریں۔',
+                statusWaiting: 'کیمرے کا انتظار ہے',
+                statusLive: 'لائیو بائیو مکینکس',
+                statusVideo: 'ویڈیو پلے بیک موڈ',
+                statusRec: 'کلپ ریکارڈ ہو رہا ہے...',
+                hudSideAngle: 'زاویہ: SIDE VIEW',
+                hudFrontAngle: 'زاویہ: FRONT VIEW',
+                hudHead: 'Head Position',
+                hudSpine: 'جسم کا جھکاؤ',
+                hudKnee: 'Front Knee',
+                hudWeight: 'Weight Transfer',
+                togSkeleton: 'جسم کا ڈھانچہ',
+                togPlumb: 'Head اور توازن کی لائن',
+                togBat: 'Bat Swing Path',
+                togGrid: 'حوالہ گرڈ',
+                btnRecord: 'کلپ ریکارڈ کریں',
+                btnStopRecord: 'ریکارڈنگ روکیں',
+                btnAnalyzeAI: 'AI تجزیہ اور اصلاح',
+                pbBackward: 'Backward (-2s)',
+                pbPlay: 'Play',
+                pbPause: 'Pause',
+                pbStop: 'Stop',
+                pbForward: 'Fast Forward (+2s)',
+                clipReadyText: '✓ کھلاڑی کی تفصیلات کے ساتھ ویڈیو کلپ ڈاؤن لوڈ کے لیے تیار ہے!',
+                btnDownloadVideo: 'ویڈیو ڈاؤن لوڈ کریں (.webm)',
+                tabAI: 'AI اصلاح',
+                tabRecords: 'ریکارڈ اور تلاش',
+                tab5Elem: '5 عناصر اور 5P',
+                tab8Parts: 'جسم کے 8 حصے',
+                tabDict: 'لغت',
+                aiBoxTitle: 'AI کوچ کی رائے',
+                btnCopy: 'کاپی کریں',
+                btnDownloadReport: 'ڈیٹا اور تجاویز ڈاؤن لوڈ کریں',
+                aiPlaceholder: 'کیمرہ آن کریں یا کھلاڑی کی ویڈیو اپ لوڈ کریں، پھر اصلاحی تجاویز حاصل کرنے کے لیے AI تجزیہ دبائیں۔',
+                faultHeader: 'فوری غلطی کی نشاندہی',
+                fHead: 'Head falling over (سر ایک طرف گرنا)',
+                fBalance: 'Poor balance (جسم کا عدم توازن)',
+                fFoot: 'Late foot movement (پاؤں کی سست حرکت)',
+                fWeight: 'Poor weight transfer (وزن کی ناقص منتقلی)',
+                fRotation: 'Excessive body rotation (جسم کا زیادہ گھومنا)',
+                fAlign: 'Poor body alignment (جسم کی غیر متوازی ترتیب)',
+                stStable: 'مستحکم',
+                stBalanced: 'متوازن',
+                stActive: 'متحرک',
+                stGood: 'اچھا',
+                stControlled: 'کنٹرولڈ',
+                stAligned: 'سیدھا',
+                recFormTitle: 'موجودہ ویڈیو اور تجزیہ محفوظ کریں',
+                btnSaveRecord: '+ لوکل ریکارڈ محفوظ کریں',
+                noRecordsFound: 'کوئی ریکارڈ نہیں ملا۔',
+                btnDelete: 'حذف کریں',
+                lblAgeShort: 'سال',
+                lblScorePrefix: 'اسکور',
+                optVeryGood: 'بہترین',
+                optGood: 'اچھا',
+                optNeedFix: 'اصلاح درکار',
+                optWeak: 'کمزور',
+                toastSavedRec: 'ریکارڈ محفوظ ہو گیا:',
+                toastDeletedRec: 'ریکارڈ حذف کر دیا گیا۔',
+                toastDownloaded: 'تجزیاتی رپورٹ ڈاؤن لوڈ ہو گئی!',
+                toastDriveSync: 'رپورٹ محفوظ ہو گئی اور Google Drive کھل رہی ہے...',
+                toastCopied: 'کاپی ہو گیا!',
+                toastAiDone: 'AI تجزیہ مکمل ہو گیا!',
+                toastAiLocal: 'ریئل ٹائم بائیو مکینیکل ڈیٹا سے تجزیہ تیار کیا گیا۔',
+                toastAnalyzing: 'ویڈیو فریم، زاویوں اور اسکور کا تجزیہ کیا جا رہا ہے...',
+                toastCamErr: 'کیمرے تک رسائی ناکام رہی۔',
+                toastLoadingFast: 'تیز لوڈنگ',
+                toastReadyVid: 'تیار',
+                avgMastery: 'کھلاڑی کی اوسط مہارت',
+                scoreLegend: '1: بہت کمزور • 2: کمزور\n3: تسلی بخش • 4: اچھا • 5: بہترین',
+                fiveElemTitle: 'Batting کے پانچ بنیادی عناصر',
+                fivePTitle: '5P Batting بائیو مکینکس طریقہ کار',
+                eightPartsDesc: 'Stance، stride اور impact کے مراحل میں جسم کے 8 اہم حصوں کا جائزہ لیں۔',
+                dictDesc: 'کوچز اور کھلاڑیوں کے لیے کرکٹ کی بائیو مکینیکل اصطلاحات کی آسان تشریح۔',
+                thTerm: 'کرکٹ اصطلاح',
+                thSimple: 'آسان زبان',
+                thWatch: 'مشاہدہ کریں',
+                modalApiTitle: 'Gemini AI API کلید کی ترتیبات',
+                modalApiDesc: 'نیچے اپنی Gemini API کلید درج کریں (صرف آپ کے براؤزر میں محفوظ رہے گی):',
+                btnCancel: 'منسوخ کریں',
+                btnSaveKey: 'محفوظ کریں',
+                scoreLabels: { 1: 'بہت کمزور', 2: 'کمزور', 3: 'تسلی بخش', 4: 'اچھا', 5: 'بہترین' }
+            },
+            hi: {
+                dir: 'ltr',
+                appTitle: 'KriketLAB',
+                appSubtitle: 'Smart Batting Insights. | हर रन के पीछे का विज्ञान — डेवलपर: अहमद फैज़ मोहम्मद नूर',
+                phName: 'खिलाड़ी का नाम',
+                phAge: 'उम्र',
+                phVideoRef: 'वीडियो फ़ाइल का नाम',
+                phSearchName: 'नाम से खोजें...',
+                phSearchAge: 'उम्र खोजें...',
+                btnLiveCam: 'लाइव कैमरा',
+                btnUpload: 'वीडियो अपलोड करें',
+                btnDriveDB: 'Drive सर्वर',
+                btnSyncDrive: '☁ Google Drive DB में भेजें',
+                openDriveLink: 'Google Drive डेटाबेस खोलें ↗',
+                mobNavVideo: 'लाइव वीडियो',
+                mobNavAI: 'AI विश्लेषण',
+                mobNavDB: 'Drive और रिकॉर्ड',
+                videoSectionTitle: 'वीडियो दृश्य और बायोमैकेनिकल रेखाएं',
+                hintSideView: 'Side View: Head position, posture, footwork और weight transfer पर ध्यान दें।',
+                hintFrontView: 'Front View: Balance, body alignment, footwork और bat swing path पर ध्यान दें।',
+                btnSideView: 'Side View',
+                btnFrontView: 'Front View',
+                readyTitle: 'Batting विश्लेषण के लिए तैयार',
+                readyDesc: 'खिलाड़ी का नाम और उम्र दर्ज करें, फिर लाइव रिकॉर्ड करने के लिए "लाइव कैमरा" पर क्लिक करें या वीडियो अपलोड करें।',
+                statusWaiting: 'कैमरे की प्रतीक्षा',
+                statusLive: 'लाइव बायोमैकेनिक्स',
+                statusVideo: 'वीडियो प्लेबैक मोड',
+                statusRec: 'क्लिप रिकॉर्ड हो रही है...',
+                hudSideAngle: 'कोण: SIDE VIEW',
+                hudFrontAngle: 'कोण: FRONT VIEW',
+                hudHead: 'Head Position',
+                hudSpine: 'शरीर का झुकाव',
+                hudKnee: 'Front Knee',
+                hudWeight: 'Weight Transfer',
+                togSkeleton: 'शरीर का ढांचा',
+                togPlumb: 'Head और संतुलन रेखा',
+                togBat: 'Bat Swing Path',
+                togGrid: 'संदर्भ ग्रिड',
+                btnRecord: 'क्लिप रिकॉर्ड करें',
+                btnStopRecord: 'रिकॉर्डिंग रोकें',
+                btnAnalyzeAI: 'AI विश्लेषण और सुधार',
+                pbBackward: 'Backward (-2s)',
+                pbPlay: 'Play',
+                pbPause: 'Pause',
+                pbStop: 'Stop',
+                pbForward: 'Fast Forward (+2s)',
+                clipReadyText: '✓ खिलाड़ी के विवरण के साथ वीडियो क्लिप डाउनलोड के लिए तैयार है!',
+                btnDownloadVideo: 'वीडियो डाउनलोड करें (.webm)',
+                tabAI: 'AI सुधार',
+                tabRecords: 'रिकॉर्ड और खोज',
+                tab5Elem: '5 तत्व और 5P',
+                tab8Parts: '8 शारीरिक अंग',
+                tabDict: 'शब्दकोश',
+                aiBoxTitle: 'AI कोच प्रतिक्रिया',
+                btnCopy: 'कॉपी करें',
+                btnDownloadReport: 'डेटा और सुझाव डाउनलोड करें',
+                aiPlaceholder: 'कैमरा चालू करें या खिलाड़ी का वीडियो अपलोड करें, फिर सुधार दिशानिर्देश प्राप्त करने के लिए "AI विश्लेषण और सुधार" दबाएं।',
+                faultHeader: 'रीयल-टाइम त्रुटि पहचान',
+                fHead: 'Head falling over (सिर एक तरफ झुकना)',
+                fBalance: 'Poor balance (खराब संतुलन)',
+                fFoot: 'Late foot movement (पैरों की धीमी गति)',
+                fWeight: 'Poor weight transfer (वजन सही स्थानांतरित न होना)',
+                fRotation: 'Excessive body rotation (शरीर का अत्यधिक घूमना)',
+                fAlign: 'Poor body alignment (शरीर का असंतुलित संरेखण)',
+                stStable: 'स्थिर',
+                stBalanced: 'संतुलित',
+                stActive: 'सक्रिय',
+                stGood: 'अच्छा',
+                stControlled: 'नियंत्रित',
+                stAligned: 'संरेखित',
+                recFormTitle: 'वर्तमान वीडियो और विश्लेषण रिकॉर्ड सहेजें',
+                btnSaveRecord: '+ लोकल रिकॉर्ड सहेजें',
+                noRecordsFound: 'कोई रिकॉर्ड नहीं मिला।',
+                btnDelete: 'हटाएं',
+                lblAgeShort: 'वर्ष',
+                lblScorePrefix: 'स्कोर',
+                optVeryGood: 'उत्कृष्ट',
+                optGood: 'अच्छा',
+                optNeedFix: 'सुधार आवश्यक',
+                optWeak: 'कमजोर',
+                toastSavedRec: 'रिकॉर्ड सहेजा गया:',
+                toastDeletedRec: 'रिकॉर्ड हटा दिया गया।',
+                toastDownloaded: 'विश्लेषण रिपोर्ट डाउनलोड हो गई!',
+                toastDriveSync: 'रिपोर्ट सहेजी गई और Google Drive खुल रहा है...',
+                toastCopied: 'कॉपी किया गया!',
+                toastAiDone: 'AI विश्लेषण पूरा हुआ!',
+                toastAiLocal: 'रीयल-टाइम बायोमैकेनिकल डेटा से विश्लेषण तैयार किया गया।',
+                toastAnalyzing: 'वीडियो फ्रेम, कोण और स्कोर का विश्लेषण किया जा रहा है...',
+                toastCamErr: 'कैमरा एक्सेस विफल रहा।',
+                toastLoadingFast: 'तेज़ लोडिंग',
+                toastReadyVid: 'तैयार',
+                avgMastery: 'खिलाड़ी की औसत दक्षता',
+                scoreLegend: '1: बहुत कमजोर • 2: कमजोर\n3: संतोषजनक • 4: अच्छा • 5: उत्कृष्ट',
+                fiveElemTitle: 'Batting के पांच मुख्य तत्व',
+                fivePTitle: '5P Batting बायोमैकेनिक्स दृष्टिकोण',
+                eightPartsDesc: 'Stance, stride और impact के दौरान शरीर के 8 मुख्य अंगों की जांच करें।',
+                dictDesc: 'कोच और खिलाड़ियों के लिए क्रिकेट की बायोमैकेनिकल शब्दावली का सरल अर्थ।',
+                thTerm: 'क्रिकेट शब्द',
+                thSimple: 'सरल भाषा',
+                thWatch: 'क्या देखें',
+                modalApiTitle: 'Gemini AI API कुंजी सेटिंग्स',
+                modalApiDesc: 'नीचे अपनी Gemini API कुंजी दर्ज करें (केवल आपके ब्राउज़र में सहेजी जाएगी):',
+                btnCancel: 'रद्द करें',
+                btnSaveKey: 'सहेजें',
+                scoreLabels: { 1: 'बहुत कमजोर', 2: 'कमजोर', 3: 'संतोषजनक', 4: 'अच्छा', 5: 'उत्कृष्ट' }
+            },
+            zh: {
+                dir: 'ltr',
+                appTitle: 'KriketLAB',
+                appSubtitle: 'Smart Batting Insights. | 每一分背后的科学 — 开发者：Ahmad Faiz Mohammad Noor',
+                phName: '球员姓名',
+                phAge: '年龄',
+                phVideoRef: '视频文件/片段名称',
+                phSearchName: '按姓名搜索...',
+                phSearchAge: '搜索年龄...',
+                btnLiveCam: '实时摄像头',
+                btnUpload: '上传视频',
+                btnDriveDB: 'Drive 服务器',
+                btnSyncDrive: '☁ 同步至 Google Drive DB',
+                openDriveLink: '打开 Google Drive 数据库 ↗',
+                mobNavVideo: '实时视频',
+                mobNavAI: 'AI 分析',
+                mobNavDB: 'Drive 与记录',
+                videoSectionTitle: '视频画面与生物力学辅助线',
+                hintSideView: 'Side View：重点观察 head position、posture、footwork 及 weight transfer。',
+                hintFrontView: 'Front View：重点观察 balance、body alignment、footwork 及 bat swing path。',
+                btnSideView: 'Side View',
+                btnFrontView: 'Front View',
+                readyTitle: '准备进行 Batting 生物力学分析',
+                readyDesc: '输入球员姓名和年龄，然后点击“实时摄像头”进行现场录制或上传训练视频。',
+                statusWaiting: '等待摄像头',
+                statusLive: '实时生物力学追踪',
+                statusVideo: '视频回放模式',
+                statusRec: '正在录制片段...',
+                hudSideAngle: '视角：SIDE VIEW',
+                hudFrontAngle: '视角：FRONT VIEW',
+                hudHead: 'Head Position',
+                hudSpine: '身体倾斜度',
+                hudKnee: 'Front Knee',
+                hudWeight: 'Weight Transfer',
+                togSkeleton: '身体骨架',
+                togPlumb: 'Head 与重心垂线',
+                togBat: 'Bat Swing Path',
+                togGrid: '参考网格',
+                btnRecord: '录制片段',
+                btnStopRecord: '停止录制',
+                btnAnalyzeAI: 'AI 分析与纠正',
+                pbBackward: 'Backward (-2s)',
+                pbPlay: 'Play',
+                pbPause: 'Pause',
+                pbStop: 'Stop',
+                pbForward: 'Fast Forward (+2s)',
+                clipReadyText: '✓ 包含球员信息的视频片段已准备好下载！',
+                btnDownloadVideo: '下载视频 (.webm)',
+                tabAI: 'AI 纠正建议',
+                tabRecords: '记录与搜索',
+                tab5Elem: '5大要素与5P',
+                tab8Parts: '8个身体部位',
+                tabDict: '术语词典',
+                aiBoxTitle: 'AI 教练反馈',
+                btnCopy: '复制',
+                btnDownloadReport: '下载数据与改进建议',
+                aiPlaceholder: '开启摄像头或上传球员视频，然后点击“AI 分析与纠正”。AI 将分析动作姿态线和评分以提供改进指导。',
+                faultHeader: '实时动作错误检测',
+                fHead: 'Head falling over（头部向一侧倾倒）',
+                fBalance: 'Poor balance（身体失去平衡）',
+                fFoot: 'Late foot movement（脚步移动过慢）',
+                fWeight: 'Poor weight transfer（重心转移不充分）',
+                fRotation: 'Excessive body rotation（身体旋转过度）',
+                fAlign: 'Poor body alignment（身体排列不对齐）',
+                stStable: '稳定',
+                stBalanced: '平衡',
+                stActive: '活跃',
+                stGood: '良好',
+                stControlled: '受控',
+                stAligned: '对齐',
+                recFormTitle: '保存当前视频与分析记录',
+                btnSaveRecord: '+ 保存本地记录',
+                noRecordsFound: '未找到相关记录。',
+                btnDelete: '删除',
+                lblAgeShort: '岁',
+                lblScorePrefix: '评分',
+                optVeryGood: '优秀',
+                optGood: '良好',
+                optNeedFix: '需改进',
+                optWeak: '较弱',
+                toastSavedRec: '已保存记录：',
+                toastDeletedRec: '记录已删除。',
+                toastDownloaded: '分析报告已成功下载！',
+                toastDriveSync: '报告已保存，正在打开 Google Drive 数据库...',
+                toastCopied: '已复制！',
+                toastAiDone: 'AI 分析完成！',
+                toastAiLocal: '已根据实时生物力学数据生成分析。',
+                toastAnalyzing: '正在分析视频画面、生物力学线条与评分...',
+                toastCamErr: '无法访问摄像头。',
+                toastLoadingFast: '快速加载',
+                toastReadyVid: '就绪',
+                avgMastery: '球员平均掌握度',
+                scoreLegend: '1: 极弱 • 2: 较弱\n3: 合格 • 4: 良好 • 5: 优秀',
+                fiveElemTitle: 'Batting 五大核心要素',
+                fivePTitle: '5P Batting 生物力学方法',
+                eightPartsDesc: '在 stance、stride 和 impact 阶段检查8个主要身体部位。',
+                dictDesc: '供教练和球员快速查阅的板球生物力学术语通俗对照表。',
+                thTerm: '板球术语',
+                thSimple: '通俗语言',
+                thWatch: '观察要点',
+                modalApiTitle: 'Gemini AI API 密钥设置',
+                modalApiDesc: '如果您在 GitHub Pages 或应用商店托管此应用，请在下方输入您的 Gemini API 密钥（仅保存在本地浏览器）：',
+                btnCancel: '取消',
+                btnSaveKey: '保存密钥',
+                scoreLabels: { 1: '极弱', 2: '较弱', 3: '合格', 4: '良好', 5: '优秀' }
+            }
+        };
+
+        let currentLang = 'ms';
+        let currentAngleMode = 'side';
+        let poseDetector = null;
+        let cameraInstance = null;
+        let isCameraRunning = false;
+        let isVideoFileMode = false;
+        let isRecording = false;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let batTrail = [];
+        let currentUploadedFileName = 'Sesi_Latihan';
+
+        const videoEl = document.getElementById('inputVideo');
+        const canvasEl = document.getElementById('biomechCanvas');
+        const ctx = canvasEl.getContext('2d');
+
+        const overlays = {
+            skeleton: true,
+            plumb: true,
+            batPath: true,
+            grid: true
+        };
+
+        let latestMetrics = {
+            headStatus: 'Stabil',
+            spineAngle: 0,
+            frontKneeAngle: 145,
+            weightTransfer: '50/50',
+            detectedFaults: []
+        };
+
+        /* ==========================================================================
+           2. DATA BIOMEKANIK: 5 ELEMEN, 5P, 8 BAHAGIAN BADAN & KAMUS ISTILAH
+           ========================================================================== */
+        const FIVE_ELEMENTS = [
+            { id: 'head', score: 4, title: { ms: '1. HEAD – Kepala', en: '1. HEAD – Head', ur: '1. HEAD – سر', hi: '1. HEAD – सिर', zh: '1. HEAD – 头部' }, desc: { ms: 'Kepala stabil dan mata melihat bola.', en: 'Head stable and eyes watching the ball.', ur: 'سر مستحکم اور آنکھیں گیند پر۔', hi: 'सिर स्थिर और आंखें गेंद पर।', zh: '头部保持稳定，眼睛紧盯来球。' } },
+            { id: 'footwork', score: 3, title: { ms: '2. FOOTWORK – Kaki', en: '2. FOOTWORK – Footwork', ur: '2. FOOTWORK – پاؤں', hi: '2. FOOTWORK – पैर', zh: '2. FOOTWORK – 脚步' }, desc: { ms: 'Kaki bergerak ke arah dan jarak bola yang sesuai.', en: 'Feet move toward the line and length of the ball.', ur: 'پاؤں گیند کی سمت اور فاصلے کے مطابق حرکت کریں۔', hi: 'पैर गेंद की दिशा और दूरी के अनुसार चलें।', zh: '脚步向来球方向和合适距离移动。' } },
+            { id: 'weight', score: 3, title: { ms: '3. WEIGHT TRANSFER – Berat Badan', en: '3. WEIGHT TRANSFER – Weight Transfer', ur: '3. WEIGHT TRANSFER – وزن کی منتقلی', hi: '3. WEIGHT TRANSFER – वजन स्थानांतरण', zh: '3. WEIGHT TRANSFER – 重心转移' }, desc: { ms: 'Berat badan berpindah mengikut jenis pukulan.', en: 'Body weight transfers smoothly according to shot type.', ur: 'شاٹ کی قسم کے مطابق جسم کا وزن منتقل ہو۔', hi: 'शॉट के प्रकार के अनुसार शरीर का वजन स्थानांतरित हो।', zh: '根据击球类型顺畅转移身体重心。' } },
+            { id: 'rotation', score: 4, title: { ms: '4. BODY ROTATION – Putaran Badan', en: '4. BODY ROTATION – Body Rotation', ur: '4. BODY ROTATION – جسم کی گردش', hi: '4. BODY ROTATION – शरीर का घूमना', zh: '4. BODY ROTATION – 身体旋转' }, desc: { ms: 'Pinggang dan bahu membantu menghasilkan kuasa.', en: 'Hips and shoulders rotate together to generate power.', ur: 'کمر اور کندھے طاقت پیدا کرنے کے لیے گھومیں۔', hi: 'कमर और कंधे शक्ति उत्पन्न करने के लिए घूमें।', zh: '腰部与肩部协同旋转以产生击球力量。' } },
+            { id: 'batswing', score: 3, title: { ms: '5. BAT SWING – Ayunan Kayu', en: '5. BAT SWING – Bat Swing', ur: '5. BAT SWING – بلا گھمانا', hi: '5. BAT SWING – बल्ले का स्विंग', zh: '5. BAT SWING – 挥棒轨迹' }, desc: { ms: 'Kayu bergerak pada laluan yang sesuai dan terkawal.', en: 'Bat moves along a controlled, straight swing path.', ur: 'بلا مناسب اور کنٹرول شدہ راستے پر چلے۔', hi: 'बल्ला नियंत्रित और सही मार्ग पर चले।', zh: '球棒沿着受控且合理的轨迹挥动。' } }
+        ];
+
+        const FIVE_P_APPROACH = [
+            { id: 'posture', score: 4, title: { ms: 'Posture – Kedudukan Badan', en: 'Posture – Body Stance', ur: 'Posture – جسم کی پوزیشن', hi: 'Posture – शरीर की मुद्रा', zh: 'Posture – 身体姿态' }, desc: { ms: 'Badan tegak seimbang tanpa membongkok berlebihan.', en: 'Balanced upright posture without excessive leaning.', ur: 'متوازن جسمانی پوزیشن۔', hi: 'संतुलित शारीरिक मुद्रा।', zh: '身体保持挺拔平衡，不过度前倾。' } },
+            { id: 'position', score: 3, title: { ms: 'Position – Kedudukan Anggota Badan', en: 'Position – Body Alignment', ur: 'Position – اعضا کی ترتیب', hi: 'Position – अंगों की स्थिति', zh: 'Position – 身体部位位置' }, desc: { ms: 'Susunan kepala, bahu, pinggang dan kaki selari.', en: 'Head, shoulders, hips, and feet properly aligned.', ur: 'سر، کندھے، کمر اور پاؤں سیدھ میں۔', hi: 'सिर, कंधे, कमर और पैर संरेखित।', zh: '头部、肩部、腰部和脚部对齐。' } },
+            { id: 'power', score: 3, title: { ms: 'Power – Penghasilan Kuasa', en: 'Power – Power Generation', ur: 'Power – طاقت کی پیداوار', hi: 'Power – शक्ति उत्पादन', zh: 'Power – 力量产生' }, desc: { ms: 'Putaran pinggang dan pemindahan berat ke bola.', en: 'Hip rotation and weight transfer into the ball.', ur: 'کمر کی گردش اور وزن کی منتقلی۔', hi: 'कमर का घूमना और वजन स्थानांतरण।', zh: '通过转髋和重心转移释放力量。' } },
+            { id: 'pathway', score: 4, title: { ms: 'Pathway – Laluan Badan & Kayu', en: 'Pathway – Body & Bat Path', ur: 'Pathway – جسم اور بلے کا راستہ', hi: 'Pathway – शरीर और बल्ले का मार्ग', zh: 'Pathway – 身体与球棒路径' }, desc: { ms: 'Ayunan kayu lurus ke arah sasaran pukulan.', en: 'Straight bat swing path toward the target.', ur: 'ہدف کی طرف سیدھا بلا گھمانا۔', hi: 'लक्ष्य की ओर सीधा स्विंग पथ।', zh: '球棒朝击球目标直线挥动。' } },
+            { id: 'performance', score: 3, title: { ms: 'Performance – Hasil Pukulan', en: 'Performance – Shot Outcome', ur: 'Performance – شاٹ کا نتیجہ', hi: 'Performance – शॉट का परिणाम', zh: 'Performance – 击球表现' }, desc: { ms: 'Kualiti sentuhan bola, kawalan dan arah pukulan.', en: 'Quality of ball contact, control, and shot placement.', ur: 'گیند سے رابطے کا معیار اور کنٹرول۔', hi: 'गेंद से संपर्क की गुणवत्ता और नियंत्रण।', zh: '击球接触质量、控制力及落点方向。' } }
+        ];
+
+        const EIGHT_BODY_PARTS = [
+            { part: { ms: '1. Kepala (Head)', en: '1. Head', ur: '1. سر (Head)', hi: '1. सिर (Head)', zh: '1. 头部 (Head)' }, cue: { ms: 'Adakah kepala berada stabil dan melihat bola?', en: 'Is the head stable and watching the ball?', ur: 'کیا سر مستحکم ہے اور گیند کو دیکھ رہا ہے؟', hi: 'क्या सिर स्थिर है और गेंद को देख रहा है?', zh: '头部是否稳定并注视来球？' }, status: 'Baik' },
+            { part: { ms: '2. Mata (Eyes)', en: '2. Eyes', ur: '2. آنکھیں (Eyes)', hi: '2. आंखें (Eyes)', zh: '2. 眼睛 (Eyes)' }, cue: { ms: 'Adakah mata mengikuti pergerakan bola?', en: 'Are the eyes tracking the ball closely?', ur: 'کیا آنکھیں گیند کی حرکت کا پیچھا کر رہی ہیں؟', hi: 'क्या आंखें गेंद की गति का अनुसरण कर रही हैं?', zh: '眼睛是否紧跟球的轨迹？' }, status: 'Baik' },
+            { part: { ms: '3. Bahu (Shoulders)', en: '3. Shoulders', ur: '3. کندھے (Shoulders)', hi: '3. कंधे (Shoulders)', zh: '3. 肩部 (Shoulders)' }, cue: { ms: 'Adakah bahu berpusing dengan baik?', en: 'Are the shoulders rotating smoothly?', ur: 'کیا کندھے اچھی طرح گھوم رہے ہیں؟', hi: 'क्या कंधे अच्छी तरह घूम रहे हैं?', zh: '肩部转动是否顺畅到位？' }, status: 'Baik' },
+            { part: { ms: '4. Pinggang (Hips)', en: '4. Hips', ur: '4. کمر (Hips)', hi: '4. कमर (Hips)', zh: '4. 腰部 (Hips)' }, cue: { ms: 'Adakah pinggang membantu menghasilkan putaran?', en: 'Are the hips helping generate rotation?', ur: 'کیا کمر گردش پیدا کرنے میں مدد دے رہی ہے؟', hi: 'क्या कमर घूर्णन उत्पन्न करने में मदद कर रही है?', zh: '腰部是否协助产生旋转？' }, status: 'Baik' },
+            { part: { ms: '5. Badan (Torso)', en: '5. Torso / Body', ur: '5. جسم (Torso)', hi: '5. शरीर (Torso)', zh: '5. 躯干 (Torso)' }, cue: { ms: 'Adakah badan kekal seimbang?', en: 'Does the body stay balanced throughout?', ur: 'کیا جسم متوازن رہتا ہے؟', hi: 'क्या शरीर संतुलित रहता है?', zh: '身体是否全程保持平衡？' }, status: 'Baik' },
+            { part: { ms: '6. Tangan (Hands)', en: '6. Hands', ur: '6. ہاتھ (Hands)', hi: '6. हाथ (Hands)', zh: '6. 手部 (Hands)' }, cue: { ms: 'Adakah tangan mengawal kayu (bat) dengan baik?', en: 'Are the hands controlling the bat well?', ur: 'کیا ہاتھ bat کو اچھی طرح کنٹرول کر رہے ہیں؟', hi: 'क्या हाथ bat को अच्छी तरह नियंत्रित कर रहे हैं?', zh: '双手是否良好地控制球棒 (bat)？' }, status: 'Perlu Baiki' },
+            { part: { ms: '7. Kaki (Footwork)', en: '7. Feet / Footwork', ur: '7. پاؤں (Footwork)', hi: '7. पैर (Footwork)', zh: '7. 脚步 (Footwork)' }, cue: { ms: 'Adakah kaki bergerak ke arah bola?', en: 'Are the feet moving toward the ball?', ur: 'کیا پاؤں گیند کی طرف بڑھ رہے ہیں؟', hi: 'क्या पैर गेंद की ओर बढ़ रहे हैं?', zh: '脚步是否向来球方向移动？' }, status: 'Baik' },
+            { part: { ms: '8. Lutut (Knees)', en: '8. Knees', ur: '8. گھٹنے (Knees)', hi: '8. घुटने (Knees)', zh: '8. 膝盖 (Knees)' }, cue: { ms: 'Adakah lutut membantu mengekalkan kestabilan?', en: 'Are the knees flexing to maintain stability?', ur: 'کیا گھٹنے استحکام برقرار رکھنے میں مدد دیتے ہیں؟', hi: 'क्या घुटने स्थिरता बनाए रखने में मदद करते हैं?', zh: '膝盖微屈是否有助于保持稳定？' }, status: 'Baik' }
+        ];
+
+        const BIOMECH_DICTIONARY = [
+            {
+                term: 'Posture',
+                simple: { ms: 'Kedudukan badan', en: 'Body stance & posture', ur: 'جسم کی پوزیشن', hi: 'शरीर की मुद्रा', zh: '身体姿态' },
+                watch: { ms: 'Badan tegak, condong atau membongkok', en: 'Upright, leaning, or slouching body', ur: 'جسم سیدھا، جھکا ہوا یا مڑا ہوا', hi: 'शरीर सीधा, झुका हुआ या मुड़ा हुआ', zh: '身体挺拔、前倾或驼背' }
+            },
+            {
+                term: 'Balance',
+                simple: { ms: 'Keseimbangan', en: 'Body equilibrium', ur: 'توازن', hi: 'संतुलन', zh: '身体平衡' },
+                watch: { ms: 'Badan stabil atau hilang keseimbangan', en: 'Body remains steady or loses balance', ur: 'جسم مستحکم ہے یا توازن کھو رہا ہے', hi: 'शरीर स्थिर है या संतुलन खो रहा है', zh: '身体稳定或失去平衡' }
+            },
+            {
+                term: 'Stability',
+                simple: { ms: 'Kestabilan', en: 'Base firmness', ur: 'استحکام', hi: 'स्थिरता', zh: '稳定性' },
+                watch: { ms: 'Badan kekal kukuh semasa memukul', en: 'Body stays firm during shot execution', ur: 'شاٹ مارتے وقت جسم مضبوط رہے', hi: 'शॉट मारते समय शरीर मजबूत रहे', zh: '击球瞬间身体保持稳固' }
+            },
+            {
+                term: 'Rotation',
+                simple: { ms: 'Putaran badan', en: 'Hip & shoulder turn', ur: 'جسم کی گردش', hi: 'शरीर का घूमना', zh: '身体旋转' },
+                watch: { ms: 'Pinggang dan bahu berpusing', en: 'Hips and shoulders rotating together', ur: 'کمر اور کندھوں کا گھومنا', hi: 'कमर और कंधों का घूमना', zh: '腰部与肩部协同转动' }
+            },
+            {
+                term: 'Weight Transfer',
+                simple: { ms: 'Pemindahan berat badan', en: 'Shifting body weight', ur: 'وزن کی منتقلی', hi: 'वजन स्थानांतरण', zh: '重心转移' },
+                watch: { ms: 'Berat badan bergerak ke front foot atau back foot', en: 'Weight shifts onto front foot or back foot', ur: 'وزن front foot یا back foot پر منتقل ہونا', hi: 'वजन front foot या back foot पर जाना', zh: '重心向 front foot 或 back foot 移动' }
+            },
+            {
+                term: 'Footwork',
+                simple: { ms: 'Pergerakan kaki', en: 'Foot movement to ball', ur: 'پاؤں کی حرکت', hi: 'पैरों की गति', zh: '脚步移动' },
+                watch: { ms: 'Langkah kaki ke arah bola', en: 'Stepping toward the line of the ball', ur: 'گیند کی سمت قدم بڑھانا', hi: 'गेंद की दिशा में कदम बढ़ाना', zh: '脚步向来球方向跨步' }
+            },
+            {
+                term: 'Head Position',
+                simple: { ms: 'Kedudukan kepala', en: 'Head stillness', ur: 'سر کی پوزیشن', hi: 'सिर की स्थिति', zh: '头部位置' },
+                watch: { ms: 'Kepala kekal stabil atau bergerak', en: 'Head remains still or falls over', ur: 'سر ساکن رہتا ہے یا ہلتا ہے', hi: 'सिर स्थिर रहता है या हिलता है', zh: '头部保持静止或晃动' }
+            },
+            {
+                term: 'Body Alignment',
+                simple: { ms: 'Susunan anggota badan', en: 'Joint alignment', ur: 'اعضا کی سیدھ', hi: 'अंगों का संरेखण', zh: '身体排列对齐' },
+                watch: { ms: 'Kedudukan kepala, bahu, pinggang dan kaki', en: 'Alignment of head, shoulders, hips & feet', ur: 'سر، کندھے، کمر اور پاؤں کی ترتیب', hi: 'सिर, कंधे, कमर और पैर की सीध', zh: '头部、肩部、腰部和脚部的对齐' }
+            },
+            {
+                term: 'Coordination',
+                simple: { ms: 'Keselarasan pergerakan', en: 'Synchronized motion', ur: 'حرکت میں ہم آہنگی', hi: 'गति का समन्वय', zh: '动作协调性' },
+                watch: { ms: 'Tangan, kaki dan badan bergerak bersama', en: 'Hands, feet, and body moving in sync', ur: 'ہاتھ، پاؤں اور جسم کا ایک ساتھ حرکت کرنا', hi: 'हाथ, पैर और शरीर का एक साथ चलना', zh: '手、脚和身体协调同步运动' }
+            },
+            {
+                term: 'Follow-through',
+                simple: { ms: 'Pergerakan susulan', en: 'Post-impact bat swing', ur: 'شاٹ کے بعد بلا گھمانا', hi: 'शॉट के बाद बल्ले की गति', zh: '随挥动作' },
+                watch: { ms: 'Pergerakan bat selepas bola dipukul', en: 'Path of the bat after ball impact', ur: 'گیند لگنے کے بعد bat کی حرکت', hi: 'गेंद लगने के बाद bat की गति', zh: '击球后 bat 的延续挥动轨迹' }
+            }
+        ];
+
+        /* ==========================================================================
+           3. NAVIGASI TAB, SUDUT KAMERA & KAWALAN GARISAN OVERLAY
+           ========================================================================== */
+        function switchRightTab(tabId, btnEl) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            const target = document.getElementById(tabId);
+            if (target) target.classList.remove('hidden');
+            if (btnEl) btnEl.classList.add('active');
+        }
+
+        function setCameraAngle(mode) {
+            currentAngleMode = mode;
+            const dict = I18N[currentLang] || I18N.ms;
+            document.getElementById('tabSideView').classList.toggle('active', mode === 'side');
+            document.getElementById('tabFrontView').classList.toggle('active', mode === 'front');
+
+            const hint = document.getElementById('viewAngleHint');
+            const hudLabel = document.getElementById('hudAngleLabel');
+            if (mode === 'side') {
+                hint.textContent = dict.hintSideView;
+                hudLabel.textContent = dict.hudSideAngle;
+            } else {
+                hint.textContent = dict.hintFrontView;
+                hudLabel.textContent = dict.hudFrontAngle;
+            }
+        }
+
+        function toggleOverlay(key) {
+            overlays[key] = !overlays[key];
+            const mapBtn = {
+                skeleton: 'togSkeleton',
+                plumb: 'togPlumb',
+                batPath: 'togBatPath',
+                grid: 'togGrid'
+            };
+            const btn = document.getElementById(mapBtn[key]);
+            if (btn) btn.classList.toggle('active', overlays[key]);
+        }
+
+        function showToast(message) {
+            const box = document.getElementById('toastBox');
+            const msgEl = document.getElementById('toastMsg');
+            if (!box || !msgEl) return;
+            msgEl.textContent = message;
+            box.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                box.classList.remove('show');
+            }, 3000);
+        }
+
+        /* ==========================================================================
+           4. PENJANAAN PANEL PENILAIAN JURULATIH (5 ELEMEN, 5P, 8 BAHAGIAN, KAMUS)
+           ========================================================================== */
+        function initCoachPanels() {
+            const dict = I18N[currentLang] || I18N.ms;
+
+            // Render 5 Elemen Utama
+            const fiveElemEl = document.getElementById('fiveElementsContainer');
+            if (fiveElemEl) {
+                fiveElemEl.innerHTML = FIVE_ELEMENTS.map((item, idx) => `
+                    <div class="score-box">
+                        <div class="score-box-top">
+                            <div>
+                                <div style="font-size:0.8rem; font-weight:800; color:var(--text-primary);">${item.title[currentLang] || item.title.ms}</div>
+                                <div style="font-size:0.72rem; color:var(--text-secondary);">${item.desc[currentLang] || item.desc.ms}</div>
+                            </div>
+                            <span style="font-size:0.72rem; font-weight:800; color:var(--accent-hover);">${item.score}/5</span>
+                        </div>
+                        <div class="score-btn-grid">
+                            ${[1, 2, 3, 4, 5].map(s => {
+                                let activeClass = '';
+                                if (item.score === s) activeClass = s <= 2 ? 'active-low' : (s === 3 ? 'active-mid' : 'active-high');
+                                return `<button class="score-pill ${activeClass}" onclick="setElementScore('elem', ${idx}, ${s})">${s} (${dict.scoreLabels[s]})</button>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Render Pendekatan 5P
+            const fivePEl = document.getElementById('fivePContainer');
+            if (fivePEl) {
+                fivePEl.innerHTML = FIVE_P_APPROACH.map((item, idx) => `
+                    <div class="score-box">
+                        <div class="score-box-top">
+                            <div>
+                                <div style="font-size:0.8rem; font-weight:800; color:var(--text-primary);">${item.title[currentLang] || item.title.ms}</div>
+                                <div style="font-size:0.72rem; color:var(--text-secondary);">${item.desc[currentLang] || item.desc.ms}</div>
+                            </div>
+                            <span style="font-size:0.72rem; font-weight:800; color:var(--accent-hover);">${item.score}/5</span>
+                        </div>
+                        <div class="score-btn-grid">
+                            ${[1, 2, 3, 4, 5].map(s => {
+                                let activeClass = '';
+                                if (item.score === s) activeClass = s <= 2 ? 'active-low' : (s === 3 ? 'active-mid' : 'active-high');
+                                return `<button class="score-pill ${activeClass}" onclick="setElementScore('5p', ${idx}, ${s})">${s} (${dict.scoreLabels[s]})</button>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Render 8 Bahagian Utama Badan
+            const eightPartsEl = document.getElementById('eightPartsContainer');
+            if (eightPartsEl) {
+                eightPartsEl.innerHTML = EIGHT_BODY_PARTS.map((item, idx) => `
+                    <div class="part-row">
+                        <div>
+                            <div style="font-size:0.8rem; font-weight:800; color:var(--text-primary);">${item.part[currentLang] || item.part.ms}</div>
+                            <div style="font-size:0.72rem; color:var(--text-secondary);">${item.cue[currentLang] || item.cue.ms}</div>
+                        </div>
+                        <select class="select-clean" style="font-size:0.72rem; padding:5px 8px;" onchange="EIGHT_BODY_PARTS[${idx}].status = this.value">
+                            <option value="Sangat Baik" ${item.status === 'Sangat Baik' ? 'selected' : ''}>${dict.optVeryGood}</option>
+                            <option value="Baik" ${item.status === 'Baik' ? 'selected' : ''}>${dict.optGood}</option>
+                            <option value="Perlu Baiki" ${item.status === 'Perlu Baiki' ? 'selected' : ''}>${dict.optNeedFix}</option>
+                            <option value="Lemah" ${item.status === 'Lemah' ? 'selected' : ''}>${dict.optWeak}</option>
+                        </select>
+                    </div>
+                `).join('');
+            }
+
+            // Render Kamus Istilah
+            const dictBody = document.getElementById('dictTableBody');
+            if (dictBody) {
+                dictBody.innerHTML = BIOMECH_DICTIONARY.map(row => `
+                    <tr>
+                        <td style="font-weight:700; color:var(--text-primary);">${row.term}</td>
+                        <td style="font-weight:600; color:var(--accent-hover);">${row.simple[currentLang] || row.simple.ms}</td>
+                        <td>${row.watch[currentLang] || row.watch.ms}</td>
+                    </tr>
+                `).join('');
+            }
+
+            updateOverallScoreDisplay();
+            renderRecordsList();
+        }
+
+        function setElementScore(group, index, score) {
+            if (group === 'elem') {
+                FIVE_ELEMENTS[index].score = score;
+            } else {
+                FIVE_P_APPROACH[index].score = score;
+            }
+            initCoachPanels();
+        }
+
+        function updateOverallScoreDisplay() {
+            const dict = I18N[currentLang] || I18N.ms;
+            const allScores = [...FIVE_ELEMENTS, ...FIVE_P_APPROACH].map(i => i.score);
+            const avg = (allScores.reduce((a, b) => a + b, 0) / allScores.length).toFixed(1);
+            const rounded = Math.max(1, Math.min(5, Math.round(avg)));
+            const label = dict.scoreLabels[rounded] || 'Memuaskan';
+            const el = document.getElementById('overallScoreText');
+            if (el) el.textContent = `${avg} / 5.0 (${label})`;
+        }
+
+        /* ==========================================================================
+           5. PENGURUSAN REKOD PEMAIN (LOKAL) & MUAT TURUN LAPORAN ANALISIS
+           ========================================================================== */
+        function getSavedRecords() {
+            try {
+                return JSON.parse(localStorage.getItem('kriketlab_records') || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function savePlayerSessionRecord() {
+            const dict = I18N[currentLang] || I18N.ms;
+            const nameInput = document.getElementById('recNameField').value.trim() || document.getElementById('playerNameInput').value.trim() || dict.phName;
+            const ageInput = document.getElementById('recAgeField').value.trim() || document.getElementById('playerAgeInput').value.trim() || '-';
+            const videoRef = document.getElementById('recVideoRefField').value.trim() || currentUploadedFileName;
+            const aiSummary = document.getElementById('aiOutputArea').innerText.trim();
+
+            const records = getSavedRecords();
+            records.unshift({
+                id: Date.now(),
+                name: nameInput,
+                age: ageInput,
+                videoRef: videoRef,
+                angle: currentAngleMode === 'side' ? 'Side View' : 'Front View',
+                score: document.getElementById('overallScoreText').textContent,
+                date: new Date().toLocaleString(),
+                summary: aiSummary
+            });
+
+            localStorage.setItem('kriketlab_records', JSON.stringify(records));
+            renderRecordsList();
+            showToast(`${dict.toastSavedRec} ${nameInput}`);
+        }
+
+        function deletePlayerRecord(id) {
+            const dict = I18N[currentLang] || I18N.ms;
+            const updated = getSavedRecords().filter(r => r.id !== id);
+            localStorage.setItem('kriketlab_records', JSON.stringify(updated));
+            renderRecordsList();
+            showToast(dict.toastDeletedRec);
+        }
+
+        function renderRecordsList() {
+            const container = document.getElementById('recordsListContainer');
+            if (!container) return;
+            const dict = I18N[currentLang] || I18N.ms;
+
+            const qName = (document.getElementById('searchNameInput')?.value || '').toLowerCase().trim();
+            const qAge = (document.getElementById('searchAgeInput')?.value || '').trim();
+
+            const filtered = getSavedRecords().filter(rec => {
+                const matchName = !qName || rec.name.toLowerCase().includes(qName);
+                const matchAge = !qAge || String(rec.age) === qAge;
+                return matchName && matchAge;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:0.78rem;">${dict.noRecordsFound}</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(rec => `
+                <div class="record-item-card">
+                    <div>
+                        <div style="font-size:0.82rem; font-weight:800; color:var(--text-primary);">${rec.name} (${rec.age} ${dict.lblAgeShort})</div>
+                        <div style="font-size:0.72rem; color:var(--text-secondary);">Video: ${rec.videoRef} &bull; ${rec.angle}</div>
+                        <div style="font-size:0.68rem; color:var(--accent-hover); font-weight:700;">${dict.lblScorePrefix}: ${rec.score} &bull; ${rec.date}</div>
+                    </div>
+                    <button onclick="deletePlayerRecord(${rec.id})" class="btn btn-danger-soft btn-sm">${dict.btnDelete}</button>
+                </div>
+            `).join('');
+        }
+
+        function downloadAnalysisReport() {
+            const dict = I18N[currentLang] || I18N.ms;
+            const playerName = document.getElementById('playerNameInput').value.trim() || 'Player';
+            const playerAge = document.getElementById('playerAgeInput').value.trim() || '-';
+            const aiTextRaw = document.getElementById('aiOutputArea').innerText.trim();
+            const scoreText = document.getElementById('overallScoreText').textContent;
+            const downloadTimestamp = new Date().toLocaleString('ms-MY', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            });
+
+            const escapeXml = (str) => String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&apos;');
+
+            // Susun cadangan AI supaya kemas dalam baris jadual Excel
+            const aiLines = aiTextRaw
+                .split('\n')
+                .map(line => line.trim())
+                .filter(Boolean);
+
+            const aiRowsXml = aiLines.map(line => {
+                const isHeading = /^[1-4]\./.test(line);
+                const styleId = isHeading ? 'sSubHeader' : 'sCellWrap';
+                return `
+                <Row ss:AutoFitHeight="1" ss:Height="${isHeading ? 20 : Math.max(22, Math.ceil(line.length / 82) * 15)}">
+                    <Cell ss:MergeAcross="5" ss:StyleID="${styleId}"><Data ss:Type="String">${escapeXml(line)}</Data></Cell>
+                </Row>`;
+            }).join('');
+
+            // Bina jadual gabungan 5 Elemen & 5P sebelah-menyebelah untuk menjimatkan ruang (1 Page Portrait)
+            let assessmentRowsXml = '';
+            for (let i = 0; i < 5; i++) {
+                const el = FIVE_ELEMENTS[i];
+                const fp = FIVE_P_APPROACH[i];
+                assessmentRowsXml += `
+                <Row ss:Height="19">
+                    <Cell ss:MergeAcross="1" ss:StyleID="sCell"><Data ss:Type="String">${escapeXml(el.title.ms)}</Data></Cell>
+                    <Cell ss:StyleID="sScore"><Data ss:Type="String">${el.score} / 5</Data></Cell>
+                    <Cell ss:MergeAcross="1" ss:StyleID="sCell"><Data ss:Type="String">${escapeXml(fp.title.ms)}</Data></Cell>
+                    <Cell ss:StyleID="sScore"><Data ss:Type="String">${fp.score} / 5</Data></Cell>
+                </Row>`;
+            }
+
+            // Bina jadual semakan 8 Bahagian Badan dalam 2 kolum berpasangan (4 baris)
+            let bodyPartsRowsXml = '';
+            for (let i = 0; i < EIGHT_BODY_PARTS.length; i += 2) {
+                const p1 = EIGHT_BODY_PARTS[i];
+                const p2 = EIGHT_BODY_PARTS[i + 1];
+                const st1 = (p1.status === 'Perlu Baiki' || p1.status === 'Lemah') ? 'sStatusWarn' : 'sStatusOk';
+                const st2 = p2 && (p2.status === 'Perlu Baiki' || p2.status === 'Lemah') ? 'sStatusWarn' : 'sStatusOk';
+                bodyPartsRowsXml += `
+                <Row ss:Height="18">
+                    <Cell ss:MergeAcross="1" ss:StyleID="sCell"><Data ss:Type="String">${escapeXml(p1.part.ms)}</Data></Cell>
+                    <Cell ss:StyleID="${st1}"><Data ss:Type="String">${escapeXml(p1.status)}</Data></Cell>
+                    <Cell ss:MergeAcross="1" ss:StyleID="sCell"><Data ss:Type="String">${p2 ? escapeXml(p2.part.ms) : ''}</Data></Cell>
+                    <Cell ss:StyleID="${st2}"><Data ss:Type="String">${p2 ? escapeXml(p2.status) : ''}</Data></Cell>
+                </Row>`;
+            }
+
+            // SpreadsheetML (Excel XML) dengan Tetapan FitToPage 1x1 Portrait View & Boleh Diedit Penuh
+            const excelXml = `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:html="http://www.w3.org/TR/REC-html40">
+ <DocumentProperties xmlns="urn:schemas-microsoft-com:office:office">
+  <Title>Laporan KriketLAB - ${escapeXml(playerName)}</Title>
+  <Author>Ahmad Faiz Mohammad Noor</Author>
+  <Created>${new Date().toISOString()}</Created>
+ </DocumentProperties>
+ <Styles>
+  <Style ss:ID="Default" ss:Name="Normal">
+   <Alignment ss:Vertical="Center"/>
+   <Borders/>
+   <Font ss:FontName="Calibri" ss:Size="10" ss:Color="#0F172A"/>
+   <Interior/>
+  </Style>
+  <Style ss:ID="sBanner">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+   <Font ss:FontName="Calibri" ss:Size="15" ss:Bold="1" ss:Color="#FFFFFF"/>
+   <Interior ss:Color="#081B33" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="sBannerSub">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+   <Font ss:FontName="Calibri" ss:Size="9" ss:Italic="1" ss:Color="#E2E8F0"/>
+   <Interior ss:Color="#081B33" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="sSectionHead">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#059669"/>
+   </Borders>
+   <Font ss:FontName="Calibri" ss:Size="10.5" ss:Bold="1" ss:Color="#FFFFFF"/>
+   <Interior ss:Color="#059669" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="sTableHead">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+   </Borders>
+   <Font ss:FontName="Calibri" ss:Size="9.5" ss:Bold="1" ss:Color="#0F172A"/>
+   <Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="sLabel">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+   </Borders>
+   <Font ss:FontName="Calibri" ss:Size="9.5" ss:Bold="1" ss:Color="#334155"/>
+   <Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="sCell">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+   </Borders>
+   <Font ss:FontName="Calibri" ss:Size="9.5" ss:Color="#0F172A"/>
+  </Style>
+  <Style ss:ID="sCellWrap">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:WrapText="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+   </Borders>
+   <Font ss:FontName="Calibri" ss:Size="9.5" ss:Color="#1E293B"/>
+  </Style>
+  <Style ss:ID="sSubHeader">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:WrapText="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+   </Borders>
+   <Font ss:FontName="Calibri" ss:Size="9.5" ss:Bold="1" ss:Color="#081B33"/>
+   <Interior ss:Color="#EFF6FF" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="sScore">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+   </Borders>
+   <Font ss:FontName="Calibri" ss:Size="9.5" ss:Bold="1" ss:Color="#047857"/>
+   <Interior ss:Color="#ECFDF5" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="sStatusOk">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+   </Borders>
+   <Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1" ss:Color="#065F46"/>
+   <Interior ss:Color="#D1FAE5" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="sStatusWarn">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>
+   </Borders>
+   <Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1" ss:Color="#991B1B"/>
+   <Interior ss:Color="#FEE2E2" ss:Pattern="Solid"/>
+  </Style>
+ </Styles>
+ <Worksheet ss:Name="Laporan_KriketLAB">
+  <Table ss:ExpandedColumnCount="6" x:FullColumns="1" x:FullRows="1">
+   <Column ss:Width="95"/>
+   <Column ss:Width="115"/>
+   <Column ss:Width="68"/>
+   <Column ss:Width="95"/>
+   <Column ss:Width="115"/>
+   <Column ss:Width="68"/>
+
+   <!-- HEADER PENJENAMAAN KriketLAB -->
+   <Row ss:Height="26">
+    <Cell ss:MergeAcross="5" ss:StyleID="sBanner"><Data ss:Type="String">KriketLAB — LAPORAN ANALISIS BIOMEKANIK &amp; PEMBETULAN BATTING</Data></Cell>
+   </Row>
+   <Row ss:Height="18">
+    <Cell ss:MergeAcross="5" ss:StyleID="sBannerSub"><Data ss:Type="String">Sains Di Sebalik Setiap Larian. | Smart Batting Insights. — Dibangunkan oleh: Ahmad Faiz Mohammad Noor</Data></Cell>
+   </Row>
+
+   <!-- PROFIL ATLET & TARIKH MUAT TURUN -->
+   <Row ss:Height="19">
+    <Cell ss:StyleID="sLabel"><Data ss:Type="String">Nama Pemain:</Data></Cell>
+    <Cell ss:MergeAcross="1" ss:StyleID="sCell"><Data ss:Type="String">${escapeXml(playerName)}</Data></Cell>
+    <Cell ss:StyleID="sLabel"><Data ss:Type="String">Tarikh &amp; Masa:</Data></Cell>
+    <Cell ss:MergeAcross="1" ss:StyleID="sCell"><Data ss:Type="String">${escapeXml(downloadTimestamp)}</Data></Cell>
+   </Row>
+   <Row ss:Height="19">
+    <Cell ss:StyleID="sLabel"><Data ss:Type="String">Umur Pemain:</Data></Cell>
+    <Cell ss:MergeAcross="1" ss:StyleID="sCell"><Data ss:Type="String">${escapeXml(playerAge)} Tahun</Data></Cell>
+    <Cell ss:StyleID="sLabel"><Data ss:Type="String">Sudut Rakaman:</Data></Cell>
+    <Cell ss:MergeAcross="1" ss:StyleID="sCell"><Data ss:Type="String">${currentAngleMode === 'side' ? 'Side View (Pandangan Sisi)' : 'Front View (Pandangan Hadapan)'}</Data></Cell>
+   </Row>
+   <Row ss:Height="19">
+    <Cell ss:StyleID="sLabel"><Data ss:Type="String">Purata Skor:</Data></Cell>
+    <Cell ss:MergeAcross="1" ss:StyleID="sScore"><Data ss:Type="String">${escapeXml(scoreText)}</Data></Cell>
+    <Cell ss:StyleID="sLabel"><Data ss:Type="String">Fail Video:</Data></Cell>
+    <Cell ss:MergeAcross="1" ss:StyleID="sCell"><Data ss:Type="String">${escapeXml(currentUploadedFileName)}</Data></Cell>
+   </Row>
+
+   <!-- SEKSYEN 1: METRIK BIOMEKANIK MASA NYATA -->
+   <Row ss:Height="20">
+    <Cell ss:MergeAcross="5" ss:StyleID="sSectionHead"><Data ss:Type="String">1. BACAAN BIOMEKANIK MASA NYATA (REAL-TIME METRICS)</Data></Cell>
+   </Row>
+   <Row ss:Height="18">
+    <Cell ss:MergeAcross="1" ss:StyleID="sTableHead"><Data ss:Type="String">Head Position</Data></Cell>
+    <Cell ss:StyleID="sTableHead"><Data ss:Type="String">Condong Badan</Data></Cell>
+    <Cell ss:MergeAcross="1" ss:StyleID="sTableHead"><Data ss:Type="String">Front Knee Angle</Data></Cell>
+    <Cell ss:StyleID="sTableHead"><Data ss:Type="String">Weight Transfer</Data></Cell>
+   </Row>
+   <Row ss:Height="20">
+    <Cell ss:MergeAcross="1" ss:StyleID="sScore"><Data ss:Type="String">${escapeXml(latestMetrics.headStatus)}</Data></Cell>
+    <Cell ss:StyleID="sScore"><Data ss:Type="String">${latestMetrics.spineAngle}°</Data></Cell>
+    <Cell ss:MergeAcross="1" ss:StyleID="sScore"><Data ss:Type="String">${latestMetrics.frontKneeAngle}°</Data></Cell>
+    <Cell ss:StyleID="sScore"><Data ss:Type="String">${escapeXml(latestMetrics.weightTransfer)}</Data></Cell>
+   </Row>
+
+   <!-- SEKSYEN 2: 5 ELEMEN UTAMA & PENDEKATAN 5P -->
+   <Row ss:Height="20">
+    <Cell ss:MergeAcross="5" ss:StyleID="sSectionHead"><Data ss:Type="String">2. PENILAIAN 5 ELEMEN UTAMA &amp; PENDEKATAN 5P BATTING (BOLEH DIEDIT)</Data></Cell>
+   </Row>
+   <Row ss:Height="18">
+    <Cell ss:MergeAcross="1" ss:StyleID="sTableHead"><Data ss:Type="String">Lima Elemen Utama Batting</Data></Cell>
+    <Cell ss:StyleID="sTableHead"><Data ss:Type="String">Skor</Data></Cell>
+    <Cell ss:MergeAcross="1" ss:StyleID="sTableHead"><Data ss:Type="String">Pendekatan 5P Biomekanik</Data></Cell>
+    <Cell ss:StyleID="sTableHead"><Data ss:Type="String">Skor</Data></Cell>
+   </Row>
+   ${assessmentRowsXml}
+
+   <!-- SEKSYEN 3: SEMAKAN 8 BAHAGIAN UTAMA BADAN -->
+   <Row ss:Height="20">
+    <Cell ss:MergeAcross="5" ss:StyleID="sSectionHead"><Data ss:Type="String">3. SEMAKAN 8 BAHAGIAN UTAMA TUBUH BADAN</Data></Cell>
+   </Row>
+   ${bodyPartsRowsXml}
+
+   <!-- SEKSYEN 4: CADANGAN PEMBETULAN JURULATIH AI -->
+   <Row ss:Height="20">
+    <Cell ss:MergeAcross="5" ss:StyleID="sSectionHead"><Data ss:Type="String">4. ULASAN JURULATIH AI &amp; CADANGAN PEMBETULAN TEKNIK (CATATAN JURULATIH)</Data></Cell>
+   </Row>
+   ${aiRowsXml}
+   <Row ss:Height="26">
+    <Cell ss:StyleID="sLabel"><Data ss:Type="String">Nota Tambahan Jurulatih:</Data></Cell>
+    <Cell ss:MergeAcross="4" ss:StyleID="sCellWrap"><Data ss:Type="String"> </Data></Cell>
+   </Row>
+  </Table>
+  <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
+   <PageSetup>
+    <Layout x:Orientation="Portrait" x:CenterHorizontal="1"/>
+    <Header x:Margin="0.25"/>
+    <Footer x:Margin="0.25" x:Data="&amp;LKriketLAB - Laporan Biomekanik Batting&amp;RDijana: ${escapeXml(downloadTimestamp)}"/>
+    <PageMargins x:Bottom="0.35" x:Left="0.3" x:Right="0.3" x:Top="0.35"/>
+   </PageSetup>
+   <FitToPage/>
+   <Print>
+    <ValidPrinterInfo/>
+    <FitWidth>1</FitWidth>
+    <FitHeight>1</FitHeight>
+    <HorizontalResolution>600</HorizontalResolution>
+    <VerticalResolution>600</VerticalResolution>
+   </Print>
+   <Selected/>
+  </WorksheetOptions>
+ </Worksheet>
+</Workbook>`;
+
+            const blob = new Blob([excelXml], { type: 'application/vnd.ms-excel;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const safeName = playerName.replace(/[^\w\u00C0-\u024F-]+/g, '_') || 'Atlet';
+            const fileDate = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `Laporan_KriketLAB_${safeName}_${fileDate}.xls`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(dict.toastDownloaded);
+        }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            const dict = I18N[lang] || I18N.ms;
+            document.documentElement.dir = dict.dir;
+            document.documentElement.lang = lang;
+            document.title = dict.appTitle;
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.textContent = dict[key];
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (dict[key]) el.placeholder = dict[key];
+            });
+
+            // Kemas kini label sudut kamera
+            const hint = document.getElementById('viewAngleHint');
+            const hudLabel = document.getElementById('hudAngleLabel');
+            if (currentAngleMode === 'side') {
+                hint.textContent = dict.hintSideView;
+                hudLabel.textContent = dict.hudSideAngle;
+            } else {
+                hint.textContent = dict.hintFrontView;
+                hudLabel.textContent = dict.hudFrontAngle;
+            }
+
+            initCoachPanels();
+            showToast(`${dict.appTitle} (${lang.toUpperCase()})`);
+        }
+
+        /* ==========================================================================
+           6. TETAPAN KUNCI API & PENYELARASAN GOOGLE DRIVE DATABASE
+           ========================================================================== */
+        const GOOGLE_DRIVE_FOLDER_URL = 'https://drive.google.com/drive/folders/1ATjvYtz1SYUlngqHxL4QaSQv72oLLfyL?usp=drive_link';
+
+        function syncRecordToGoogleDrive() {
+            const dict = I18N[currentLang] || I18N.ms;
+            savePlayerSessionRecord();
+            downloadAnalysisReport();
+            showToast(dict.toastDriveSync);
+            setTimeout(() => {
+                window.open(GOOGLE_DRIVE_FOLDER_URL, '_blank', 'noopener,noreferrer');
+            }, 600);
+        }
+
+        function mobileNavigate(target, btnEl) {
+            document.querySelectorAll('.mob-nav-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+
+            const videoPanel = document.getElementById('section-video-panel');
+            const coachPanel = document.getElementById('section-coach-panel');
+
+            if (target === 'video') {
+                document.body.classList.remove('mob-tab-coach');
+                document.body.classList.add('mob-tab-video');
+                videoPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else if (target === 'ai') {
+                document.body.classList.remove('mob-tab-video');
+                document.body.classList.add('mob-tab-coach');
+                const firstTab = document.querySelector('.tab-btn');
+                switchRightTab('tab-ai', firstTab);
+                coachPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else if (target === 'records') {
+                document.body.classList.remove('mob-tab-video');
+                document.body.classList.add('mob-tab-coach');
+                const recTab = document.querySelectorAll('.tab-btn')[1];
+                switchRightTab('tab-records', recTab);
+                coachPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function detectAndApplyDeviceLayout() {
+            const isSmartphone = window.innerWidth <= 768 || /Android|iPhone|iPod/i.test(navigator.userAgent);
+            const badge = document.getElementById('deviceModeBadge');
+
+            if (isSmartphone) {
+                document.body.classList.add('mobile-view-active');
+                if (!document.body.classList.contains('mob-tab-coach') && !document.body.classList.contains('mob-tab-video')) {
+                    document.body.classList.add('mob-tab-video');
+                }
+                if (badge) badge.textContent = '📱 Mobile View';
+            } else {
+                document.body.classList.remove('mobile-view-active', 'mob-tab-video', 'mob-tab-coach');
+                if (badge) badge.textContent = '💻 Laptop View';
+            }
+        }
+
+        window.addEventListener('resize', detectAndApplyDeviceLayout);
+
+        function openApiModal() {
+            const modal = document.getElementById('apiModal');
+            const input = document.getElementById('customApiKeyInput');
+            if (input) input.value = localStorage.getItem('ssbj_gemini_api_key') || '';
+            if (modal) modal.classList.add('open');
+        }
+
+        function closeApiModal() {
+            const modal = document.getElementById('apiModal');
+            if (modal) modal.classList.remove('open');
+        }
+
+        function saveApiKey() {
+            const dict = I18N[currentLang] || I18N.ms;
+            const input = document.getElementById('customApiKeyInput');
+            if (input) {
+                localStorage.setItem('ssbj_gemini_api_key', input.value.trim());
+            }
+            closeApiModal();
+            showToast(dict.btnSaveKey);
+        }
+
+        /* ==========================================================================
+           7. MEDIAPIPE POSE & ENJIN GARISAN BIOMEKANIK KANVAS
+           ========================================================================== */
+        function setupPoseEngine() {
+            if (poseDetector) return poseDetector;
+
+            poseDetector = new Pose({
+                locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`
+            });
+
+            poseDetector.setOptions({
+                modelComplexity: 0,
+                smoothLandmarks: true,
+                enableSegmentation: false,
+                minDetectionConfidence: 0.5,
+                minTrackingConfidence: 0.5
+            });
+
+            poseDetector.onResults(onPoseResults);
+            return poseDetector;
+        }
+
+        async function startLiveCamera() {
+            try {
+                stopAllStreams();
+                setupPoseEngine();
+                const dict = I18N[currentLang] || I18N.ms;
+
+                document.getElementById('startPlaceholder').style.display = 'none';
+                currentUploadedFileName = `Live_Camera_${new Date().toISOString().slice(0,10)}`;
+
+                cameraInstance = new Camera(videoEl, {
+                    onFrame: async () => {
+                        if (poseDetector && isCameraRunning) {
+                            await poseDetector.send({ image: videoEl });
+                        }
+                    },
+                    width: 1280,
+                    height: 720
+                });
+
+                isCameraRunning = true;
+                await cameraInstance.start();
+
+                document.getElementById('statusDot').classList.add('live');
+                document.getElementById('statusText').textContent = dict.statusLive;
+                document.getElementById('btnRecord').disabled = false;
+                document.getElementById('videoPlaybackControls').classList.add('hidden');
+                batTrail = [];
+            } catch (err) {
+                isCameraRunning = false;
+                const dict = I18N[currentLang] || I18N.ms;
+                showToast(dict.toastCamErr);
+            }
+        }
+
+        function handleVideoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            stopAllStreams();
+            setupPoseEngine();
+            const dict = I18N[currentLang] || I18N.ms;
+
+            currentUploadedFileName = file.name.replace(/\.[^/.]+$/, '');
+            document.getElementById('recVideoRefField').value = file.name;
+            document.getElementById('startPlaceholder').style.display = 'none';
+            document.getElementById('videoPlaybackControls').classList.remove('hidden');
+            document.getElementById('btnRecord').disabled = false;
+            document.getElementById('statusDot').classList.add('live');
+            document.getElementById('statusText').textContent = dict.statusVideo;
+
+            const fileUrl = URL.createObjectURL(file);
+            videoEl.src = fileUrl;
+            videoEl.load();
+            showToast(`${dict.toastLoadingFast}: ${file.name}`);
+
+            videoEl.onloadedmetadata = async () => {
+                canvasEl.width = videoEl.videoWidth || 1280;
+                canvasEl.height = videoEl.videoHeight || 720;
+                updateVideoTimeUI();
+                await renderSingleVideoFrame();
+            };
+
+            videoEl.oncanplay = () => {
+                if (!isVideoFileMode) {
+                    isVideoFileMode = true;
+                    batTrail = [];
+                    videoEl.play().catch(() => {});
+                    processVideoFileLoop();
+                    showToast(`${dict.toastReadyVid}: ${file.name}`);
+                }
+            };
+
+            videoEl.ontimeupdate = updateVideoTimeUI;
+        }
+
+        function formatSeconds(sec) {
+            if (!isFinite(sec) || sec < 0) return '00:00';
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function updateVideoTimeUI() {
+            const disp = document.getElementById('videoTimeDisplay');
+            if (disp && videoEl) {
+                disp.textContent = `${formatSeconds(videoEl.currentTime)} / ${formatSeconds(videoEl.duration)}`;
+            }
+        }
+
+        async function renderSingleVideoFrame() {
+            if (!videoEl || videoEl.readyState < 2) return;
+            const vw = videoEl.videoWidth || 1280;
+            const vh = videoEl.videoHeight || 720;
+            if (canvasEl.width !== vw || canvasEl.height !== vh) {
+                canvasEl.width = vw;
+                canvasEl.height = vh;
+            }
+            ctx.drawImage(videoEl, 0, 0, vw, vh);
+            if (overlays.grid) drawReferenceGrid(vw, vh);
+            if (poseDetector && !window._isProcessingPoseFrame) {
+                window._isProcessingPoseFrame = true;
+                try {
+                    await poseDetector.send({ image: videoEl });
+                } catch (e) {}
+                window._isProcessingPoseFrame = false;
+            }
+        }
+
+        async function controlUploadedVideo(action) {
+            if (!videoEl || !videoEl.src) return;
+            if (action === 'play') {
+                isVideoFileMode = true;
+                await videoEl.play().catch(() => {});
+                processVideoFileLoop();
+            } else if (action === 'pause') {
+                videoEl.pause();
+                await renderSingleVideoFrame();
+            } else if (action === 'stop') {
+                videoEl.pause();
+                videoEl.currentTime = 0;
+                batTrail = [];
+                updateVideoTimeUI();
+                setTimeout(() => renderSingleVideoFrame(), 60);
+            } else if (action === 'backward') {
+                videoEl.currentTime = Math.max(0, videoEl.currentTime - 2);
+                updateVideoTimeUI();
+                setTimeout(() => renderSingleVideoFrame(), 60);
+            } else if (action === 'forward') {
+                const dur = isFinite(videoEl.duration) ? videoEl.duration : videoEl.currentTime + 2;
+                videoEl.currentTime = Math.min(dur, videoEl.currentTime + 2);
+                updateVideoTimeUI();
+                setTimeout(() => renderSingleVideoFrame(), 60);
+            }
+        }
+
+        function stopAllStreams() {
+            isCameraRunning = false;
+            isVideoFileMode = false;
+            if (cameraInstance && typeof cameraInstance.stop === 'function') {
+                try { cameraInstance.stop(); } catch (e) {}
+            }
+            if (videoEl) {
+                videoEl.pause();
+                videoEl.removeAttribute('src');
+            }
+        }
+
+        async function processVideoFileLoop() {
+            if (!isVideoFileMode) return;
+            if (!videoEl.paused && !videoEl.ended) {
+                await renderSingleVideoFrame();
+            }
+            requestAnimationFrame(processVideoFileLoop);
+        }
+
+        function calculateAngle(a, b, c) {
+            const radians = Math.atan2(c.y - b.y, c.x - b.x) - Math.atan2(a.y - b.y, a.x - b.x);
+            let angle = Math.abs((radians * 180.0) / Math.PI);
+            if (angle > 180.0) angle = 360 - angle;
+            return Math.round(angle);
+        }
+
+        function drawReferenceGrid(w, h) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.14)';
+            ctx.lineWidth = 1;
+            const cols = 4;
+            const rows = 3;
+            for (let i = 1; i < cols; i++) {
+                ctx.beginPath();
+                ctx.moveTo((w / cols) * i, 0);
+                ctx.lineTo((w / cols) * i, h);
+                ctx.stroke();
+            }
+            for (let j = 1; j < rows; j++) {
+                ctx.beginPath();
+                ctx.moveTo(0, (h / rows) * j);
+                ctx.lineTo(w, (h / rows) * j);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawPoseSkeleton(lm, w, h) {
+            const connections = [
+                [11, 12], [11, 13], [13, 15], [12, 14], [14, 16],
+                [11, 23], [12, 24], [23, 24],
+                [23, 25], [25, 27], [24, 26], [26, 28]
+            ];
+            ctx.save();
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 3;
+            connections.forEach(([i, j]) => {
+                if (lm[i] && lm[j] && lm[i].visibility > 0.4 && lm[j].visibility > 0.4) {
+                    ctx.beginPath();
+                    ctx.moveTo(lm[i].x * w, lm[i].y * h);
+                    ctx.lineTo(lm[j].x * w, lm[j].y * h);
+                    ctx.stroke();
+                }
+            });
+
+            [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach(idx => {
+                if (lm[idx] && lm[idx].visibility > 0.4) {
+                    ctx.beginPath();
+                    ctx.arc(lm[idx].x * w, lm[idx].y * h, 4.5, 0, Math.PI * 2);
+                    ctx.fillStyle = idx === 0 ? '#f59e0b' : '#ffffff';
+                    ctx.fill();
+                    ctx.strokeStyle = '#081b33';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+            });
+            ctx.restore();
+        }
+
+        function drawPlumbLines(lm, w, h) {
+            const nose = lm[0];
+            const midHipX = ((lm[23].x + lm[24].x) / 2) * w;
+            const midHipY = ((lm[23].y + lm[24].y) / 2) * h;
+
+            ctx.save();
+            ctx.setLineDash([6, 5]);
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(nose.x * w, nose.y * h);
+            ctx.lineTo(nose.x * w, h * 0.92);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#2563eb';
+            ctx.beginPath();
+            ctx.moveTo(midHipX, midHipY);
+            ctx.lineTo(midHipX, h * 0.92);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function onPoseResults(results) {
+            const vw = videoEl.videoWidth || 1280;
+            const vh = videoEl.videoHeight || 720;
+            if (canvasEl.width !== vw || canvasEl.height !== vh) {
+                canvasEl.width = vw;
+                canvasEl.height = vh;
+            }
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, vw, vh);
+            if (results.image) {
+                ctx.drawImage(results.image, 0, 0, vw, vh);
+            }
+
+            if (overlays.grid) {
+                drawReferenceGrid(vw, vh);
+            }
+
+            if (results.poseLandmarks) {
+                const lm = results.poseLandmarks;
+                if (overlays.skeleton) drawPoseSkeleton(lm, vw, vh);
+                if (overlays.plumb) drawPlumbLines(lm, vw, vh);
+                if (overlays.batPath) drawBatSwingPath(lm, vw, vh);
+                analyzeBiomechanics(lm, vw, vh);
+            }
+        }
+
+        function drawBatSwingPath(lm, w, h) {
+            const lw = lm[15];
+            const rw = lm[16];
+            if (lw.visibility < 0.4 || rw.visibility < 0.4) return;
+
+            const gripX = ((lw.x + rw.x) / 2) * w;
+            const gripY = ((lw.y + rw.y) / 2) * h;
+
+            batTrail.push({ x: gripX, y: gripY });
+            if (batTrail.length > 28) batTrail.shift();
+
+            if (batTrail.length > 2) {
+                ctx.beginPath();
+                ctx.moveTo(batTrail[0].x, batTrail[0].y);
+                for (let i = 1; i < batTrail.length; i++) {
+                    ctx.lineTo(batTrail[i].x, batTrail[i].y);
+                }
+                ctx.strokeStyle = 'rgba(244, 63, 94, 0.9)';
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+            }
+        }
+
+        function analyzeBiomechanics(lm, w, h) {
+            const dict = I18N[currentLang] || I18N.ms;
+            const nose = lm[0];
+            const leftShoulder = lm[11];
+            const rightShoulder = lm[12];
+            const leftHip = lm[23];
+            const rightHip = lm[24];
+            const leftKnee = lm[25];
+            const leftAnkle = lm[27];
+            const rightAnkle = lm[28];
+
+            const midShoulder = { x: (leftShoulder.x + rightShoulder.x) / 2, y: (leftShoulder.y + rightShoulder.y) / 2 };
+            const midHip = { x: (leftHip.x + rightHip.x) / 2, y: (leftHip.y + rightHip.y) / 2 };
+
+            const dx = midShoulder.x - midHip.x;
+            const dy = midHip.y - midShoulder.y;
+            const spineDeg = Math.round(Math.abs(Math.atan2(dx, dy) * (180 / Math.PI)));
+            const kneeDeg = calculateAngle(leftHip, leftKnee, leftAnkle);
+
+            const headOffset = Math.abs(nose.x - midHip.x);
+            const isHeadFalling = headOffset > 0.09;
+
+            const ankleSpan = Math.abs(leftAnkle.x - rightAnkle.x);
+            const hipToLeftAnkle = Math.abs(midHip.x - leftAnkle.x);
+            const hipToRightAnkle = Math.abs(midHip.x - rightAnkle.x);
+            let weightText = '50/50';
+            if (hipToLeftAnkle < hipToRightAnkle * 0.65) {
+                weightText = 'Front Foot';
+            } else if (hipToRightAnkle < hipToLeftAnkle * 0.65) {
+                weightText = 'Back Foot';
+            }
+
+            const shoulderTilt = Math.abs(leftShoulder.y - rightShoulder.y);
+            const isUnbalanced = shoulderTilt > 0.08 || spineDeg > 32;
+            const isLateFoot = ankleSpan < 0.08;
+
+            latestMetrics = {
+                headStatus: isHeadFalling ? '⚠' : dict.stStable,
+                spineAngle: spineDeg,
+                frontKneeAngle: kneeDeg,
+                weightTransfer: weightText,
+                detectedFaults: []
+            };
+
+            const elHead = document.getElementById('valHead');
+            elHead.textContent = latestMetrics.headStatus;
+            elHead.classList.toggle('warn', isHeadFalling);
+
+            document.getElementById('valSpine').textContent = `${spineDeg}°`;
+            document.getElementById('valKnee').textContent = `${kneeDeg}°`;
+            document.getElementById('valWeight').textContent = weightText;
+
+            updateFaultUI('fault-head', isHeadFalling, '!', dict.stStable);
+            updateFaultUI('fault-balance', isUnbalanced, '!', dict.stBalanced);
+            updateFaultUI('fault-foot', isLateFoot, '!', dict.stActive);
+            updateFaultUI('fault-weight', weightText === '50/50' && spineDeg > 18, '!', dict.stGood);
+            updateFaultUI('fault-rotation', Math.abs(leftShoulder.x - rightShoulder.x) < 0.03 && currentAngleMode === 'front', '!', dict.stControlled);
+            updateFaultUI('fault-alignment', isHeadFalling || isUnbalanced, '!', dict.stAligned);
+
+            if (isHeadFalling) latestMetrics.detectedFaults.push(dict.fHead);
+            if (isUnbalanced) latestMetrics.detectedFaults.push(dict.fBalance);
+            if (isLateFoot) latestMetrics.detectedFaults.push(dict.fFoot);
+        }
+
+        function updateFaultUI(elId, isWarn, warnText, okText) {
+            const box = document.getElementById(elId);
+            const tag = box.querySelector('.badge-status');
+            box.classList.toggle('warn', isWarn);
+            tag.textContent = isWarn ? warnText : okText;
+        }
+
+        /* ==========================================================================
+           8. RAKAMAN KLIP VIDEO DENGAN BUTIRAN NAMA & UMUR
+           ========================================================================== */
+        function toggleRecording() {
+            const btn = document.getElementById('btnRecord');
+            const dict = I18N[currentLang] || I18N.ms;
+            if (!isRecording) {
+                recordedChunks = [];
+                const canvasStream = canvasEl.captureStream(30);
+                mediaRecorder = new MediaRecorder(canvasStream, { mimeType: 'video/webm' });
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) recordedChunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                    const url = URL.createObjectURL(blob);
+                    const dlLink = document.getElementById('downloadClipLink');
+                    const playerName = document.getElementById('playerNameInput').value.trim() || 'Player';
+                    const playerAge = document.getElementById('playerAgeInput').value.trim() || 'Age';
+                    const fileName = `Batting_${playerName.replace(/\s+/g, '_')}_${playerAge}.webm`;
+                    
+                    dlLink.href = url;
+                    dlLink.download = fileName;
+                    document.getElementById('recVideoRefField').value = fileName;
+                    
+                    document.getElementById('recordedClipBar').classList.remove('hidden');
+                    showToast(dict.clipReadyText);
+                };
+
+                mediaRecorder.start();
+                isRecording = true;
+                btn.innerHTML = `<span>■</span> <span>${dict.btnStopRecord}</span>`;
+                btn.className = 'btn btn-danger-soft';
+                document.getElementById('statusText').textContent = dict.statusRec;
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                btn.innerHTML = `<span style="color:var(--danger);">●</span> <span>${dict.btnRecord}</span>`;
+                btn.className = 'btn btn-secondary';
+                document.getElementById('statusText').textContent = isCameraRunning ? dict.statusLive : dict.statusVideo;
+            }
+        }
+
+        /* ==========================================================================
+           9. INTEGRASI GEMINI AI: ANALISIS VISUAL & PEMBETULAN BAHASA MUDAH
+           ========================================================================== */
+        async function fetchWithRetry(url, options, maxRetries = 4) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return await response.json();
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function runGeminiBiomechAnalysis() {
+            const btnAI = document.getElementById('btnAnalyzeAI');
+            const outputArea = document.getElementById('aiOutputArea');
+            const dict = I18N[currentLang] || I18N.ms;
+            const playerName = document.getElementById('playerNameInput').value.trim() || 'Player';
+            const playerAge = document.getElementById('playerAgeInput').value.trim() || '-';
+
+            switchRightTab('tab-ai', document.querySelector('.tab-btn'));
+
+            btnAI.disabled = true;
+            btnAI.innerHTML = `<span class="spinner"></span> <span>AI...</span>`;
+            outputArea.innerHTML = `<p style="color:var(--blue-accent); font-weight:600;">${dict.toastAnalyzing}</p>`;
+
+            let base64Image = null;
+            if (isCameraRunning || isVideoFileMode) {
+                try {
+                    const dataUrl = canvasEl.toDataURL('image/jpeg', 0.8);
+                    base64Image = dataUrl.split(',')[1];
+                } catch (e) {}
+            }
+
+            const elemSummary = FIVE_ELEMENTS.map(e => `${e.title.en}: ${e.score}/5`).join('; ');
+            const fivePSummary = FIVE_P_APPROACH.map(p => `${p.title.en}: ${p.score}/5`).join('; ');
+            const partsIssues = EIGHT_BODY_PARTS.filter(b => b.status === 'Perlu Baiki' || b.status === 'Lemah')
+                .map(b => `${b.part.en} (${b.status})`).join(', ') || 'None';
+
+            const langNames = { ms: 'Bahasa Melayu', en: 'English', ur: 'Urdu', hi: 'Hindi', zh: 'Mandarin Chinese' };
+            const targetLangName = langNames[currentLang] || 'Bahasa Melayu';
+
+            const systemPrompt = `You are a Senior Cricket Biomechanics Coach.
+Reply strictly in: ${targetLangName}, EXCEPT keep all technical cricket terms in English (such as: Batting, Stance, Stride, Impact, Follow-through, Footwork, Weight Transfer, Body Rotation, Bat Swing, Front Foot, Back Foot, Side View, Front View, Posture, Balance, Stability, Alignment, Coordination).
+Use simple, easy-to-understand coaching cues and the 5P approach (Posture, Position, Power, Pathway, Performance).
+Format response in clean HTML tags (<h4>, <ul>, <li>, <strong>) without markdown code fences.`;
+
+            const userQuery = `Player: ${playerName} (Age: ${playerAge})
+Camera Angle: ${currentAngleMode === 'side' ? 'Side View' : 'Front View'}
+Real-time Biomechanical Metrics:
+- Head Status: ${latestMetrics.headStatus}
+- Spine Lean Angle: ${latestMetrics.spineAngle}°
+- Front Knee Angle: ${latestMetrics.frontKneeAngle}°
+- Weight Transfer: ${latestMetrics.weightTransfer}
+- Detected Faults: ${latestMetrics.detectedFaults.join(', ') || 'Good base posture'}
+- 5 Elements Scores: ${elemSummary}
+- 5P Scores: ${fivePSummary}
+- Body Parts Needing Attention: ${partsIssues}
+
+Provide a concise, practical report covering:
+1. Summary of Action & Root Cause (tailored for age ${playerAge}).
+2. Simple Coaching Cues for Immediate Correction.
+3. Recommended Corrective Drills using 5P.`;
+
+            try {
+                const apiKey = localStorage.getItem('ssbj_gemini_api_key') || "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const parts = [{ text: userQuery }];
+                if (base64Image) {
+                    parts.push({
+                        inlineData: {
+                            mimeType: "image/jpeg",
+                            data: base64Image
+                        }
+                    });
+                }
+
+                const payload = {
+                    contents: [{ role: "user", parts: parts }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                };
+
+                const result = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const aiText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (aiText) {
+                    outputArea.innerHTML = aiText.replace(/```html|```/g, '');
+                    showToast(dict.toastAiDone);
+                } else {
+                    throw new Error('Empty AI response.');
+                }
+            } catch (err) {
+                outputArea.innerHTML = generateFallbackAnalysis(playerName, playerAge);
+                showToast(dict.toastAiLocal);
+            } finally {
+                btnAI.disabled = false;
+                btnAI.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> <span>${dict.btnAnalyzeAI}</span>`;
+            }
+        }
+
+        function generateFallbackAnalysis(playerName, playerAge) {
+            const lowestElem = [...FIVE_ELEMENTS].sort((a, b) => a.score - b.score)[0];
+            const elemName = lowestElem.title[currentLang] || lowestElem.title.ms;
+
+            const templates = {
+                ms: `
+                    <h4>1. Ringkasan Lakuan Batting (${playerName}, ${playerAge} thn)</h4>
+                    <ul>
+                        <li><strong>Head Position & Posture:</strong> Status kepala ialah <strong>${latestMetrics.headStatus}</strong> dengan sudut condong badan <strong>${latestMetrics.spineAngle}°</strong>.</li>
+                        <li><strong>Weight Transfer & Front Knee:</strong> Pemindahan berat berada pada <strong>${latestMetrics.weightTransfer}</strong> dengan sudut lutut hadapan <strong>${latestMetrics.frontKneeAngle}°</strong>.</li>
+                        <li><strong>Fokus Utama:</strong> Elemen <strong>${elemName}</strong> perlu diperbaiki untuk meningkatkan konsistensi dan kuasa pukulan.</li>
+                    </ul>
+                    <h4>2. Arahan Pembetulan Mudah Jurulatih</h4>
+                    <ul>
+                        <li>"Kekalkan Head Position yang stabil dan mata fokus pada bola sehingga saat impact — elakkan kepala jatuh ke sebelah."</li>
+                        <li>"Lakukan Footwork ke arah bola dengan lutut hadapan dibengkokkan sedikit untuk mengekalkan Balance dan Stability."</li>
+                        <li>"Gunakan Body Rotation pada pinggang dan bahu secara serentak dan lengkapkan Follow-through."</li>
+                    </ul>
+                    <h4>3. Cadangan Latih Tubi 5P</h4>
+                    <ul>
+                        <li><strong>Posture & Position:</strong> Latihan shadow batting di hadapan garisan rujukan untuk memastikan kepala, bahu, dan lutut selari (Alignment).</li>
+                        <li><strong>Pathway & Power:</strong> Latihan drop-feed / bobble-feed dengan fokus kepada Footwork kemas dan laluan Bat Swing yang lurus.</li>
+                    </ul>
+                `,
+                en: `
+                    <h4>1. Batting Action Summary (${playerName}, ${playerAge} yrs)</h4>
+                    <ul>
+                        <li><strong>Head Position & Posture:</strong> Head status is <strong>${latestMetrics.headStatus}</strong> with spine lean angle at <strong>${latestMetrics.spineAngle}°</strong>.</li>
+                        <li><strong>Weight Transfer & Front Knee:</strong> Weight transfer is at <strong>${latestMetrics.weightTransfer}</strong> with front knee angle <strong>${latestMetrics.frontKneeAngle}°</strong>.</li>
+                        <li><strong>Key Focus:</strong> <strong>${elemName}</strong> needs targeted correction to improve shot consistency and power.</li>
+                    </ul>
+                    <h4>2. Simple Coaching Cues</h4>
+                    <ul>
+                        <li>"Keep your Head Position level and eyes focused on the ball until impact — avoid letting your head fall over."</li>
+                        <li>"Step toward the pitch of the ball with proper Footwork and a flexed front knee to maintain Balance and Stability."</li>
+                        <li>"Engage Body Rotation of hips and shoulders together and finish with a high, complete Follow-through."</li>
+                    </ul>
+                    <h4>3. 5P Corrective Drills</h4>
+                    <ul>
+                        <li><strong>Posture & Position:</strong> Shadow batting in front of alignment lines to keep head, shoulders, and knees in proper Alignment.</li>
+                        <li><strong>Pathway & Power:</strong> Drop-feed / bobble-feed drills focusing on clean Footwork and a straight Bat Swing path.</li>
+                    </ul>
+                `,
+                ur: `
+                    <h4>1. Batting کی کارکردگی کا خلاصہ (${playerName}, ${playerAge} سال)</h4>
+                    <ul>
+                        <li><strong>Head Position اور Posture:</strong> سر کی حالت <strong>${latestMetrics.headStatus}</strong> ہے اور جسم کا جھکاؤ <strong>${latestMetrics.spineAngle}°</strong> ہے۔</li>
+                        <li><strong>Weight Transfer اور Front Knee:</strong> وزن کی منتقلی <strong>${latestMetrics.weightTransfer}</strong> پر ہے اور اگلے گھٹنے کا زاویہ <strong>${latestMetrics.frontKneeAngle}°</strong> ہے۔</li>
+                        <li><strong>اہم توجہ:</strong> شاٹ کی طاقت اور تسلسل بہتر بنانے کے لیے <strong>${elemName}</strong> پر توجہ دیں۔</li>
+                    </ul>
+                    <h4>2. کوچ کی آسان اصلاحی ہدایات</h4>
+                    <ul>
+                        <li>"Impact تک اپنا Head Position سیدھا رکھیں اور نظر گیند پر جمائے رکھیں — سر کو ایک طرف نہ گرنے دیں۔"</li>
+                        <li>"Balance اور Stability برقرار رکھنے کے لیے گیند کی طرف درست Footwork کریں اور اگلا گھٹنا ہلکا سا موڑیں۔"</li>
+                        <li>"کمر اور کندھوں کی Body Rotation ایک ساتھ کریں اور مکمل Follow-through کے ساتھ شاٹ ختم کریں۔"</li>
+                    </ul>
+                    <h4>3. 5P اصلاحی مشقیں (Drills)</h4>
+                    <ul>
+                        <li><strong>Posture اور Position:</strong> Alignment لائنز کے سامنے shadow batting کریں تاکہ سر، کندھے اور گھٹنے سیدھ میں رہیں۔</li>
+                        <li><strong>Pathway اور Power:</strong> صاف Footwork اور سیدھے Bat Swing راستے کے لیے drop-feed مشقیں کریں۔</li>
+                    </ul>
+                `,
+                hi: `
+                    <h4>1. Batting क्रिया का सारांश (${playerName}, ${playerAge} वर्ष)</h4>
+                    <ul>
+                        <li><strong>Head Position और Posture:</strong> सिर की स्थिति <strong>${latestMetrics.headStatus}</strong> है और शरीर का झुकाव <strong>${latestMetrics.spineAngle}°</strong> है।</li>
+                        <li><strong>Weight Transfer और Front Knee:</strong> वजन स्थानांतरण <strong>${latestMetrics.weightTransfer}</strong> पर है और आगे के घुटने का कोण <strong>${latestMetrics.frontKneeAngle}°</strong> है।</li>
+                        <li><strong>मुख्य फोकस:</strong> शॉट की निरंतरता और शक्ति सुधारने के लिए <strong>${elemName}</strong> पर ध्यान दें।</li>
+                    </ul>
+                    <h4>2. कोच के सरल सुधार निर्देश</h4>
+                    <ul>
+                        <li>"Impact तक अपना Head Position स्थिर रखें और आंखें गेंद पर रखें — सिर को एक तरफ न झुकने दें।"</li>
+                        <li>"Balance और Stability बनाए रखने के लिए गेंद की दिशा में सही Footwork करें और आगे का घुटना थोड़ा मोड़ें।"</li>
+                        <li>"कमर और कंधों का Body Rotation एक साथ करें और पूरा Follow-through करें।"</li>
+                    </ul>
+                    <h4>3. 5P सुधारात्मक अभ्यास (Drills)</h4>
+                    <ul>
+                        <li><strong>Posture और Position:</strong> Alignment रेखाओं के सामने shadow batting करें ताकि सिर, कंधे और घुटने एक सीध में रहें।</li>
+                        <li><strong>Pathway और Power:</strong> सटीक Footwork और सीधे Bat Swing पथ के लिए drop-feed अभ्यास करें।</li>
+                    </ul>
+                `,
+                zh: `
+                    <h4>1. Batting 动作分析总结 (${playerName}, ${playerAge} 岁)</h4>
+                    <ul>
+                        <li><strong>Head Position 与 Posture：</strong>头部状态为 <strong>${latestMetrics.headStatus}</strong>，身体倾斜角度为 <strong>${latestMetrics.spineAngle}°</strong>。</li>
+                        <li><strong>Weight Transfer 与 Front Knee：</strong>重心转移处于 <strong>${latestMetrics.weightTransfer}</strong>，前膝角度为 <strong>${latestMetrics.frontKneeAngle}°</strong>。</li>
+                        <li><strong>核心改进点：</strong>需要重点强化 <strong>${elemName}</strong> 以提升击球稳定性和力量。</li>
+                    </ul>
+                    <h4>2. 教练通俗纠正提示</h4>
+                    <ul>
+                        <li>“保持 Head Position 水平稳定，眼睛紧盯来球直到 impact 瞬间——避免头部向一侧倾倒。”</li>
+                        <li>“向来球方向迈出准确的 Footwork，前膝微屈以保持良好的 Balance 和 Stability。”</li>
+                        <li>“腰部与肩部协同进行 Body Rotation，并以完整流畅的 Follow-through 结束挥棒。”</li>
+                    </ul>
+                    <h4>3. 5P 纠正训练建议</h4>
+                    <ul>
+                        <li><strong>Posture 与 Position：</strong>在参考线前进行 shadow batting 练习，确保头部、肩部和膝盖保持正确的 Alignment。</li>
+                        <li><strong>Pathway 与 Power：</strong>进行定点抛球 (drop-feed) 训练，专注于干脆的 Footwork 和直线 Bat Swing 轨迹。</li>
+                    </ul>
+                `
+            };
+
+            return templates[currentLang] || templates.ms;
+        }
+
+        function copyAIReport() {
+            const dict = I18N[currentLang] || I18N.ms;
+            const text = document.getElementById('aiOutputArea').innerText;
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = text;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+            showToast(dict.toastCopied);
+        }
+
+        window.onload = function () {
+            detectAndApplyDeviceLayout();
+            initCoachPanels();
+        };
+    </script>
+</body>
+</html>
